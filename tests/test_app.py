@@ -1,0 +1,127 @@
+"""End-to-end checks of dist/index.html at phone size.
+
+Usage:
+  python3 build.py
+  python3 tests/test_app.py            # pip install playwright && playwright install chromium
+  RULEBOOK_PDF=rulebook/rulebook.pdf python3 tests/test_app.py   # also tests the rulebook viewer
+  PDFJS_DIR=node_modules/pdfjs-dist/build ...                     # optional: serve pdf.js locally (offline)
+
+Checks: no script errors, no sideways scroll at 400px, every chapter and widget renders,
+the lesson flow runs, every setup combination fills its templates, and (with a PDF)
+adding the rulebook and opening highlighted pages.
+"""
+import functools
+import http.server
+import os
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PDF = os.environ.get("RULEBOOK_PDF")
+failures = []
+
+
+def check(ok, msg):
+    print(("ok   " if ok else "FAIL ") + msg)
+    if not ok:
+        failures.append(msg)
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    handler = functools.partial(Quiet, directory=os.path.join(ROOT, "dist"))
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, "http://127.0.0.1:%d/index.html" % httpd.server_port
+
+
+def main():
+    httpd, url = serve()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(viewport={"width": 400, "height": 860})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
+        pdfjs = os.environ.get("PDFJS_DIR")  # optional local pdfjs-dist/build folder, for offline runs
+        if pdfjs:
+            page.route("https://cdnjs.cloudflare.com/**", lambda r: r.fulfill(
+                path=os.path.join(pdfjs, r.request.url.split("/")[-1]), content_type="application/javascript"))
+
+        page.goto(url)
+        page.wait_for_timeout(400)
+        check(page.locator("#rbcard").count() == 1, "home shows the rulebook card first")
+        check("boardgamegeek.com" in page.inner_html("#rbcard"), "rulebook card links to BoardGameGeek")
+
+        modules = page.evaluate("MODULES.map(m=>m.id)")
+        for m in modules:
+            page.goto(url + "#read-" + m)
+            page.wait_for_timeout(100)
+            check(page.locator(".wbox:empty").count() == 0, "chapter %s: widgets render" % m)
+
+        page.goto(url + "#ch-psychic")
+        page.wait_for_timeout(150)
+        kinds = []
+        for _ in range(40):
+            if not page.locator(".kind").count():
+                break
+            kinds.append(page.inner_text(".kind").split("\n")[0])
+            if page.locator(".opt:not([disabled])").count():
+                page.click(".opt >> nth=0")
+            if not page.locator("#fn").count():
+                break
+            page.click("#fn")
+        check(kinds[:1] == ["The idea"] and "Quick check" in kinds, "lesson flow: idea card, rules and quick checks")
+
+        page.goto(url + "#setup")
+        page.wait_for_timeout(150)
+        bad = []
+        for sc in page.evaluate("SCN.map(s=>s.id)"):
+            page.select_option("#ssel", sc)
+            for mode in ["comp", "coop", "solo"]:
+                if not page.locator("[data-sm=%s]" % mode).count():
+                    continue
+                page.click("[data-sm=%s]" % mode)
+                for n in ["2", "3", "4"]:
+                    if page.locator("[data-sp='%s']" % n).count():
+                        page.click("[data-sp='%s']" % n)
+                    text = page.inner_text("#view")
+                    if "{" in text or "[p" in text or "undefined" in text or "NaN" in text:
+                        bad.append("%s/%s/%s" % (sc, mode, n))
+        check(not bad, "setup helper fills every scenario/mode/player count %s" % bad)
+
+        page.goto(url + "#tools")
+        page.wait_for_timeout(100)
+        for tool in page.eval_on_selector_all("[data-tool]", "els=>els.map(e=>e.dataset.tool)"):
+            page.goto(url + "#tool-" + tool)
+            page.wait_for_timeout(80)
+            check(len(page.inner_text("#tb")) > 20, "practice tool %s renders" % tool)
+
+        check(page.evaluate("document.documentElement.scrollWidth") <= 400, "no sideways scroll at 400px")
+
+        if PDF:
+            page.goto(url)
+            page.wait_for_timeout(300)
+            page.set_input_files("#rbFile", PDF)
+            page.wait_for_timeout(800)
+            check("Rulebook added" in page.inner_text("#rbcard"), "adding the rulebook PDF")
+            page.goto(url + "#read-oasis")
+            page.wait_for_timeout(300)
+            page.click("button.chip.pg[data-ref='oasis|Floors and traps']")
+            page.wait_for_timeout(4000)
+            check(page.locator("#pvBody canvas").count() == 1 and page.locator(".hl").count() > 0,
+                  "viewer opens the page with highlights")
+
+        check(not errors, "no script errors %s" % errors)
+        browser.close()
+    httpd.shutdown()
+    print("\n%d failure(s)" % len(failures))
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

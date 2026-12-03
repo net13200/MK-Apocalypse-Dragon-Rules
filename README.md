@@ -1,0 +1,47 @@
+# Mage Knight: The Apocalypse Dragon – Rules Trainer
+
+An interactive, phone-first trainer for every new rule in the **Mage Knight: The Apocalypse Dragon** expansion. It assumes you already know the base game and earlier expansions.
+
+- **Chapters** start with the idea (what it is, why it matters), then short rule cards with diagrams and "Try it" widgets, each followed by quick checks.
+- **191 quiz questions**, each pointing to its rulebook page, with progress, mistakes review and a mixed quiz.
+- **Practice tools**: Dragon combat simulator, air attack, ziggurat floors, Psychic Block, possessed enemy builder, Quest offer and more.
+- **Setup helper** for every scenario, mode and player count: components to take out, a map drawing, a round timeline and a checklist.
+- **Rulebook viewer (optional)**: add your own copy of the rulebook PDF and every page reference opens that page with the exact paragraphs highlighted. The PDF stays in your browser and is never uploaded.
+
+Get the rulebook from BoardGameGeek (free account): https://boardgamegeek.com/filepage/320488/mage-knight-the-apocalypse-dragon-rulebook
+
+## Build and run
+
+```sh
+python3 build.py          # writes dist/index.html (one self-contained page)
+open dist/index.html      # or serve the folder: python3 -m http.server -d dist
+```
+
+## Test
+
+```sh
+pip install playwright && python3 -m playwright install chromium
+python3 build.py && python3 tests/test_app.py
+RULEBOOK_PDF=rulebook/rulebook.pdf python3 tests/test_app.py   # also tests the PDF viewer
+```
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/pages.yml`: build, test, then deploy `dist/` to GitHub Pages.
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Rulebook highlights
+
+`src/refs.js` holds the highlight boxes (page + position) for every rule card and question. Regenerate it whenever you add or rename a lesson section or add, remove or reorder questions:
+
+```sh
+pip install pdfplumber
+cp ~/Downloads/<rulebook>.pdf rulebook/rulebook.pdf    # git-ignored
+python3 tools/rulebook/blocks.py                       # PDF -> build/blocks.json
+node tools/rulebook/match.js                           # -> src/refs.js, build/match-report.txt
+python3 tools/rulebook/check.py "psychic|Blocking it" "psychic-4"   # eyeball -> build/check.png
+```
+
+## Copyright
+
+Rules are summarised in our own words with page references; no rulebook text, images or PDF are included. Mage Knight is © WizKids.

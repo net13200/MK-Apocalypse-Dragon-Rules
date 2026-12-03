@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apocalypse Dragon Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for a serious hobby rulebook
+   IDEA the Mage Knight rulebook itself: maroon chapter bands, parchment pages, page-number chips, shield tokens
+   PICTURE the live card: next lesson, question or working diagram, large at the top
+   COLOUR parchment ground, ink, dragon maroon dominant, ember gold accent, cool blue for an ally
+   TYPE Cinzel display + Alegreya Sans text
+   LAYOUT maroon band and tabs, then one card column up to 760px; sticky action bar on phones */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d6,#17110f);--paper:light-dark(#faf5ea,#221a17);--ink:light-dark(#201511,#efe5d6);--soft:light-dark(#6b5a4e,#b8a898);--line:light-dark(#d9cbb4,#3d302a);--mar:light-dark(#7d1d1b,#d4544a);--mar2:light-dark(#5b1211,#4a1210);--band:light-dark(#7d1d1b,#6e1a17);--gold:light-dark(#b8831f,#e0aa45);--blue:light-dark(#2c5d8a,#79aee0);--ok:light-dark(#2f6b33,#7fc286);--bad:light-dark(#a3241e,#f07b70)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.1;letter-spacing:-.01em;margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:linear-gradient(180deg,var(--band),var(--mar2));color:#fbefdc;padding:18px 0 14px;border-bottom:4px solid var(--gold)}
+header h1{font-size:clamp(24px,4vw,34px);color:#fff4e2}
+.meter{display:flex;align-items:center;gap:10px;font-size:15px;color:#f6e3c8;margin-top:10px}
+.bar{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px;transition:width .3s}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+nav.tabs a{flex:none;padding:10px clamp(8px,2.4vw,14px);border-radius:10px 10px 0 0;text-decoration:none;color:var(--soft);font-weight:700;font-size:16px}
+nav.tabs a.on{background:var(--paper);color:var(--mar);border:1px solid var(--line);border-bottom-color:var(--paper)}
+main{padding-bottom:40px}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:clamp(16px,3vw,26px)}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.btn.pri{background:var(--mar);border-color:var(--mar);color:#fff4e2}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:15px}
+.chip{display:inline-block;font-size:13px;font-weight:700;color:var(--mar);border:1px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.soft{color:var(--soft)}
+.next{background:linear-gradient(135deg,var(--band),var(--mar2));color:#fbefdc;border-radius:14px;padding:22px;display:grid;gap:10px;position:relative;overflow:hidden}
+.next h2{font-size:clamp(26px,4.4vw,36px);color:#fff4e2;max-width:85%}
+.next .lab{font-size:15px;color:#f0d2ae;font-weight:700}
+.next .bar{max-width:420px}
+.next .btn{justify-self:start;background:var(--gold);border-color:var(--gold);color:#241505;font-size:17px;padding:12px 26px}
+.next svg{position:absolute;right:-18px;bottom:-18px;width:150px;height:150px;opacity:.16}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.tile{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:14px 16px;display:grid;gap:4px;min-height:84px}
+.tile b{font-size:18px}
+.tile small{color:var(--soft);font-size:15px}
+.tile:hover:not(:disabled){border-color:var(--mar)}
+.tile:disabled{opacity:.55;cursor:default}
+.grp{font-family:Cinzel,serif;font-size:19px;color:var(--mar);margin:22px 0 10px}
+.grp:first-child{margin-top:0}
+.mods{display:grid;gap:8px}
+.mod{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 14px;min-height:60px}
+.mod:hover{border-color:var(--mar)}
+.mod b{display:block;font-size:17px}
+.mod small{color:var(--soft);font-size:14px}
+.mod .bar{background:var(--line);height:5px;margin-top:6px}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--soft);font-size:13px}
+.tick.full{background:var(--ok);border-color:var(--ok);color:#fff}
+.flowtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lnk{background:none;border:0;color:var(--mar);font-weight:700;padding:8px 0;min-height:44px}
+.dots{display:flex;gap:3px;margin:8px 0 16px}
+.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.dots i.d{background:var(--gold)}
+.dots i.c{background:var(--mar)}
+.kind{font-size:14px;font-weight:700;color:var(--soft);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{animation:rise .22s ease-out}
+.rule h2{font-size:clamp(22px,3.4vw,28px);margin-bottom:6px}
+.rule ul{margin:12px 0 0;padding-left:20px}
+.rule li{margin:8px 0}
+.q{font-size:clamp(20px,2.8vw,24px);font-weight:700;line-height:1.3;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:54px;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--mar)}
+.opt .k{font-family:Cinzel,serif;font-weight:700;color:var(--mar);flex:none;width:1.2em}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;border-left:5px solid var(--ok);background:var(--bg)}
+.fb.x{border-left-color:var(--bad)}
+.fb b{display:block;margin-bottom:4px}
+.act{position:sticky;bottom:0;display:flex;gap:10px;justify-content:space-between;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:18px;background:linear-gradient(transparent,var(--paper) 30%)}
+.act .btn{flex:1;max-width:220px}
+.act .btn.pri{margin-left:auto}
+.done{text-align:center;padding:16px 0}
+.done .big{font-family:Cinzel,serif;font-size:clamp(48px,9vw,72px);color:var(--mar);line-height:1}
+.sec{border-top:1px solid var(--line);padding:14px 0 4px}
+.sec h3{font-size:19px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec ul{margin:8px 0;padding-left:20px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.seg button{min-height:42px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+.seg button.on{background:var(--mar);border-color:var(--mar);color:#fff4e2}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.ctl label{font-weight:700;font-size:15px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{width:42px;height:42px;border:0;background:var(--bg);font-size:20px;font-weight:700}
+.step span{min-width:36px;text-align:center;font-weight:700}
+.heads{display:grid;gap:10px;margin-top:12px}
+.head{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.hrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.hrow b{font-family:Cinzel,serif;font-size:17px}
+.st{font-size:14px;color:var(--soft)}
+.st.warn{color:var(--bad);font-weight:700}
+.lv{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.lv span{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--soft);position:relative;background:var(--paper)}
+.lv span.cur{outline:3px solid var(--ink);outline-offset:-1px;color:var(--ink)}
+.lv span.A{background:var(--gold);border-color:var(--gold);color:#241505}
+.lv span.B{background:var(--blue);border-color:var(--blue);color:#fff}
+.lv span.pend{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(0,0,0,.18) 4px 7px)}
+.hb{display:flex;gap:6px;flex-wrap:wrap}
+.ctrlhead{border:2px dashed var(--mar);border-radius:12px;padding:10px 12px}
+.score{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.log{margin-top:10px;font-size:15px;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--gold)}
+.tower{display:grid;justify-items:center;gap:6px;margin:12px 0}
+.floor{width:var(--w);min-height:76px;border-radius:8px;border:2px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 22%,var(--paper)),var(--paper));text-align:center;padding:8px 10px;display:grid;gap:2px;align-content:center}
+.floor.m{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--paper))}
+.floor.no{opacity:.5}
+.floor b{font-family:Cinzel,serif}
+.floor small{font-size:14px}
+.verdict{display:grid;gap:6px;margin-top:8px}
+.verdict div{padding:8px 12px;border-radius:10px;background:var(--bg);font-size:16px}
+.turns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.turns div{border-radius:10px;padding:10px 6px;text-align:center;border:1px solid var(--line);background:var(--bg);font-size:14px;line-height:1.25}
+.turns div b{display:block;font-family:Cinzel,serif;font-size:13px;color:var(--soft);margin-bottom:4px}
+.turns .atk{background:color-mix(in srgb,var(--bad) 16%,var(--bg));border-color:var(--bad)}
+.turns .des{background:color-mix(in srgb,var(--gold) 22%,var(--bg));border-color:var(--gold)}
+select{min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;max-width:460px}
+.chk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--mar)}
+.chk.on span{color:var(--soft);text-decoration:line-through}
+.srch{width:100%;font-size:17px;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:14px}
+.hit{padding:10px 0;border-bottom:1px solid var(--line)}
+.hit small{color:var(--soft)}
+mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:3px}
+.note{color:var(--soft);font-size:14px;margin-top:16px}
+.toolbox{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.ic.in{margin-right:3px}
+.ic.lg{width:30px;height:30px}
+.ic.xl{width:36px;height:36px}
+svg.fig{display:block;width:100%;height:auto;margin:12px 0 6px;font-family:"Alegreya Sans",system-ui,sans-serif}
+svg.fig.map{width:auto;max-width:100%;margin:8px auto}
+.figbox{margin:12px 0 4px;padding:6px 12px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.frows{display:grid;gap:8px;margin:12px 0 4px}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.fic{display:flex;gap:4px}
+.chips4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.chips4>div{display:grid;gap:2px;justify-items:start;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.chips4 b{font-size:16px}
+.chips4 span{font-size:15px}
+.chips4 small{font-size:13px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cap{font-size:14px;color:var(--soft);margin:4px 0 0;text-align:center}
+.mn{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.3);vertical-align:-1px;margin:0 3px 0 6px}
+table.tt{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0 4px}
+.tt th,.tt td{padding:7px 4px;text-align:center;border:1px solid var(--line)}
+.tt th{font-weight:700;white-space:nowrap}
+.tt td.attack{background:color-mix(in srgb,var(--bad) 18%,var(--bg));font-weight:700}
+.tt td.destroy{background:color-mix(in srgb,var(--gold) 26%,var(--bg))}
+.tt td.none{color:var(--soft)}
+.viz{margin:8px 0 6px}
+.vh{font-family:Cinzel,serif;font-size:17px;color:var(--mar);margin:18px 0 8px}
+.counts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cnt{display:grid;justify-items:center;text-align:center;gap:2px;padding:12px 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cnt b{font-family:Cinzel,serif;font-size:30px;line-height:1}
+.cnt span{font-size:14px;color:var(--soft);line-height:1.25}
+.cnt.core svg path{fill:#a9814f;stroke:#5a4025}
+.xlist{margin:10px 0 0;padding-left:20px}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+.rd{display:grid;align-content:start;justify-items:center;gap:2px;text-align:center;padding:10px 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.rd b{font-family:Cinzel,serif}
+.rd small{color:var(--soft);font-size:13px}
+.rd em{font-style:normal;font-size:13px;line-height:1.25;color:var(--mar);font-weight:700}
+.rd em.endm{color:var(--bad)}
+.rd.off{opacity:.4}
+.concept{display:grid;gap:12px}
+.cicons{display:flex;gap:8px}
+.cicons .ic{width:54px;height:54px}
+.cblock{padding:14px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cblock b{display:block;font-family:Cinzel,serif;color:var(--mar);font-size:15px;margin-bottom:4px}
+.cblock p{margin:0;font-size:18px;line-height:1.45}
+.idea{margin:8px 0 4px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,var(--paper));border-left:4px solid var(--gold);font-weight:700}
+.wbox{margin:12px 0 6px;padding:14px;border-radius:12px;border:2px solid color-mix(in srgb,var(--mar) 40%,var(--line));background:var(--paper)}
+.wbox::before{content:"Try it";display:block;font-size:13px;font-weight:700;color:var(--mar);margin-bottom:6px}
+.lab2{font-weight:700;margin:10px 0 4px;font-size:15px}
+.meterbox{margin:10px 0}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.mbar{position:relative;height:18px;border-radius:9px;background:var(--line)}
+.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;transition:width .25s}
+.mbar b{position:absolute;top:-5px;bottom:-5px;width:3px;background:#8e4fb8;margin-left:-1px}
+.mrow strong{font-family:Cinzel,serif;font-size:22px}
+.big2{font-family:Cinzel,serif;font-size:clamp(26px,5vw,34px);text-align:center;margin:6px 0}
+.big2.good{color:var(--ok)}.big2.bad{color:var(--bad)}
+.pb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ptok{width:112px;height:112px;border-radius:24px;background:#2b2140;border:3px solid #8e4fb8;display:grid;place-items:center}
+.pin{width:86px;height:86px;border-radius:50%;background:#a9814f;border:2px solid var(--ink);display:grid;place-items:center;color:#fff;text-align:center;line-height:1}
+.pin b{font-family:Cinzel,serif;font-size:26px}.pin small{font-size:12px}
+.pstats{display:grid;gap:4px}.pstats div{display:flex;gap:8px;align-items:center}
+.asw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;text-align:center;min-height:130px}
+.pile{position:relative;height:110px}.pile i{position:absolute;width:62px;height:88px;border-radius:8px;background:#c9b48a;border:1px solid #6b5a3a;left:0}
+.pile span{position:absolute;left:20px;top:30px;font-family:Cinzel,serif;font-size:24px;z-index:2;color:#3a2a10}
+.pile small,.asd small,.hand small{position:absolute;bottom:-20px;left:0;right:0;font-size:13px;color:var(--soft)}
+.pile,.asd,.hand{position:relative;margin-bottom:20px}
+.asd{height:92px;width:66px;margin-left:auto;margin-right:auto;border-radius:8px;border:3px dashed var(--mar);display:grid;place-items:center;font-weight:700;color:var(--mar);transform:rotate(-6deg)}
+.asd.gone{opacity:.35}
+.hand{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:60px;align-content:end}
+.hand i{width:22px;height:32px;border-radius:4px;background:#e5d6b4;border:1px solid #6b5a3a;display:grid;place-items:center;font-style:normal;font-size:12px}
+.hand i.a{background:var(--gold);color:#241505}
+.hand em{color:var(--soft);font-size:14px}
+.qrow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin-top:8px}
+.qdeck{width:54px;height:76px;border-radius:8px;background:#c9b48a;border:1px solid #6b5a3a;display:grid;place-items:center;align-content:center;font-family:Cinzel,serif;font-size:20px;line-height:1}
+.qdeck small{font-family:inherit;font-size:12px}
+.qc{width:54px;height:76px;border-radius:8px;background:#efe2c4;border:1px solid #7a5a0e;font-family:Cinzel,serif;font-weight:700;color:#3a2a10}
+.qc.new{border:3px solid var(--mar)}
+.qc.empty{border:1px dashed var(--line);background:none;display:block}
+.dierow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dierow.small .mdie{width:56px;height:56px;font-size:13px}
+.mdie{width:74px;height:74px;border-radius:14px;display:grid;place-items:center;font-weight:700;border:2px solid rgba(0,0,0,.25);text-transform:capitalize}
+.dierow .arrow{font-size:26px;color:var(--soft)}
+.dres{display:flex;gap:10px;align-items:center;flex:1;min-width:160px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:6px}
+.hd{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.hd.off{border-color:var(--line);background:var(--bg);opacity:.6}
+.hd.off b{text-decoration:line-through}
+.hd.ctrl{border:2px dashed var(--line);background:none;color:var(--soft)}
+.hd small{font-size:13px}
+.objcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;padding:14px;border-radius:12px;border:3px solid var(--line);background:var(--bg);font-size:17px}
+.sum{font-size:20px;margin:10px 0 6px}.sum b{font-family:Cinzel,serif;font-size:30px;color:var(--mar)}
+.steps{display:flex;gap:5px;flex-wrap:wrap}.steps i{width:30px;height:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#7ea35a}
+.prices{display:flex;flex-wrap:wrap;gap:6px}.prices span{padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.tv{display:grid;justify-items:center;text-align:center;padding:8px 4px;border-radius:10px;background:var(--bg);border:1px solid var(--line);opacity:.55}
+.tv.h,.tv.dl{opacity:1;border:2px solid var(--mar)}
+.tv small{font-size:12px;font-weight:700;color:var(--mar);line-height:1.2}
+.herobox{display:grid;gap:8px;margin-top:8px}.herobox div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.herobox b{display:block;font-size:14px;color:var(--soft)}
+details.full{margin:6px 0 0}details.full summary{cursor:pointer;color:var(--mar);font-weight:700;font-size:15px;padding:6px 0}
+button.chip.pg{cursor:pointer;background:none;font:inherit;font-size:13px;font-weight:700;min-height:0}
+button.chip.pg::after{content:" ↗"}
+button.chip.pg:hover{background:color-mix(in srgb,var(--mar) 10%,transparent)}
+.pdfv{position:fixed;inset:0;z-index:50;background:#1a0f0d;display:none;flex-direction:column;color:#fbefdc}
+.pdfv.open{display:flex}
+.pbar{display:flex;align-items:center;gap:6px;padding:10px max(12px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));flex-wrap:wrap;background:#2a1513;border-bottom:3px solid var(--gold)}
+.pbar button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff4e2;font-weight:700;font-size:17px}
+.pbar .pn{font-family:Cinzel,serif;font-weight:700;min-width:80px;text-align:center}
+.pbar .sp{flex:1}
+.pscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.pscroll canvas{display:block;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.pmsg{max-width:520px;margin:30px auto;padding:20px;border-radius:14px;background:var(--paper);color:var(--ink)}
+.pmsg h3{font-size:22px;margin-bottom:8px}
+.pmsg label.btn{display:inline-flex;align-items:center;margin-top:10px;cursor:pointer}
+.pmsg input{position:absolute;opacity:0;width:1px;height:1px}
+.pdfstat{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin-bottom:14px}
+.ptabs{display:none;gap:6px;padding:8px 12px;overflow-x:auto;background:#1d0f0d;border-bottom:1px solid rgba(255,255,255,.12)}
+.ptabs.on{display:flex}
+.ptabs button{flex:none;min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff4e2;font-weight:700;font-size:14px}
+.ptabs button.on{background:var(--gold);border-color:var(--gold);color:#241505}
+.ptabs .free{opacity:.7}
+.pwrap{position:relative;margin:0 auto}
+.pwrap canvas{display:block}
+.hl{position:absolute;border-radius:4px;pointer-events:none}
+.hl.s{background:rgba(255,196,0,.16);border:2px solid rgba(214,150,0,.7)}
+.hl.f{background:rgba(214,40,30,.07);border:3px solid #d0281e;box-shadow:0 0 0 3px rgba(255,255,255,.6)}
+.hl.cur{animation:hlp 1.2s ease-in-out 2}
+@keyframes hlp{50%{box-shadow:0 0 0 8px rgba(208,40,30,.35)}}
+@media(prefers-reduced-motion:reduce){.hl.cur{animation:none}}
+.rbcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;margin-bottom:14px;border-radius:14px;border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--paper))}
+.rbcard.done{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--paper))}
+.rbcard b{font-family:Cinzel,serif;font-size:18px;color:var(--mar)}
+.rbcard.done b{color:var(--ok)}
+.rbcard p{margin:6px 0 0;font-size:16px}
+.rbcard a{color:var(--mar);font-weight:700}
+.rbcard .rbb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rbcard input{position:absolute;opacity:0;width:1px;height:1px}
+.rbcard label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.rberr{color:var(--bad);font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
+@media(max-width:600px){.turns{grid-template-columns:repeat(3,minmax(0,1fr))}.lv span{width:26px;height:26px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Apocalypse Dragon Rules Trainer</h1>
+<div class="meter"><span id="mtxt">0 mastered</span><div class="bar"><i id="mbar" style="width:0"></i></div></div>
+</div>
+</header>
+<main class="wrap">
+<nav class="tabs" id="tabs"><a href="#home" data-t="home">Home</a><a href="#learn" data-t="learn">Chapters</a><a href="#tools" data-t="tools">Practice</a><a href="#setup" data-t="setup">Setup</a><a href="#find" data-t="find">Search</a></nav>
+<div class="sheet" id="view"></div>
+<p class="note">Built from the official rulebook PDF by WizKids; rules text is summarised, no rulebook images are included. Card texts (Quick-Witted, Site Description cards, the Against the Apocalypse scenario card, Quest cards, Dragon head tokens) and the separate Campaign book aren't in the rulebook, so check those against the components. Progress is saved in this browser only.</p>
+</main>
+<div class="pdfv" id="pdfv" role="dialog" aria-modal="true" aria-label="Rulebook page"><div class="pbar"><button id="pvClose" aria-label="Close">✕</button><button id="pvPrev" aria-label="Previous highlight">‹</button><span class="pn" id="pvNum">p. 1</span><button id="pvNext" aria-label="Next highlight">›</button><span class="sp"></span><button id="pvOut" aria-label="Zoom out">−</button><button id="pvIn" aria-label="Zoom in">+</button></div><div class="ptabs" id="pvTabs"></div><div class="pscroll" id="pvBody"></div></div>
+<script>
+/*DATA*/
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const V=()=>$("#view");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="mkad-trainer-v1";
+let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+st.pos=st.pos||{};st.ticks=st.ticks||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ALL=[];
+const words=s=>new Set(s.toLowerCase().match(/[a-z]{4,}/g)||[]);
+MODULES.forEach(m=>{
+ m.quiz.forEach((q,i)=>{q.id=m.id+"-"+i;q.mod=m;ALL.push(q)});
+ m.lesson.forEach(s=>s.qs=[]);
+ m.quiz.forEach(q=>{
+  const qw=words(q.q+" "+q.e+" "+q.o[q.a]);
+  let best=null,bs=-1;
+  m.lesson.forEach(s=>{const sw=words(s.h+" "+s.pts.join(" "));let sc=0;qw.forEach(w=>{if(sw.has(w))sc++});if(s.p===q.p)sc+=4;if(sc>bs){bs=sc;best=s}});
+  best.qs.push(q);
+ });
+});
+const byId=Object.fromEntries(MODULES.map(m=>[m.id,m]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TOOLS={dsim:{name:"Dragon combat simulator",desc:"Mark levels with Shields, end combat, watch markers, Control and Fame."},air:{name:"Dragon air attack",desc:"Pick the Round and where you stand: see which heads hit you."},turns:{name:"The Dragon's turns",desc:"What the Dragon does each turn, by player count."},zig:{name:"Ziggurat and pyramid floors",desc:"Mark taken floors and see where you can climb, fight and leave."},psy:{name:"Psychic Block",desc:"Try different blocks against a Psychic Attack."},poss:{name:"Possessed enemy builder",desc:"Stack a possessed token under an enemy and see the result."},aside:{name:"Set Aside",desc:"Draw cards with a card waiting beside the deck."},qoff:{name:"Quest offer",desc:"Turns, steps and Round ends moving the Quest cards."},lvl:{name:"Starting at a higher level",desc:"What you draw and spend for any starting level."},hero:{name:"Solo Conquest Challenge Heroes",desc:"Each Hero's tiles, Skill, objective and scoring."}};
+const mastered=q=>st[q.id]===1;
+const figFor=(m,sec)=>{const id=m.id+"|"+sec.h;const k=FIGMAP[id];return k&&FIG[k]&&!FIGOFF[id]?FIG[k]():""};
+const ptsFor=(m,sec)=>TRIM[m.id+"|"+sec.h]||sec.pts;
+const ideaFor=(m,sec)=>{const t=IDEA[m.id+"|"+sec.h];return t?`<div class="idea">${esc(t)}</div>`:""};
+const wFor=(m,sec)=>{const k=WMAP[m.id+"|"+sec.h];return k?`<div class="wbox" data-w="${k}"></div>`:""};
+const secBody=(m,sec,full)=>{const p=ptsFor(m,sec);const trimmed=!!TRIM[m.id+"|"+sec.h];return ideaFor(m,sec)+figFor(m,sec)+wFor(m,sec)+(p.length?`<ul>${bullets(p)}</ul>`:"")+(full&&trimmed?`<details class="full"><summary>Full rule text</summary><ul>${bullets(sec.pts)}</ul></details>`:"")};
+const conceptHTML=m=>{const c=CONCEPT[m.id];if(!c)return"";return `<div class="concept"><div class="cicons">${c.icons.map(i=>ic(i,"ic")).join("")}</div><div class="cblock"><b>What it is</b><p>${esc(c.what)}</p></div><div class="cblock"><b>Why it matters</b><p>${esc(c.why)}</p></div></div>`};
+function mount(root){root.querySelectorAll("[data-w]").forEach(el=>{const[k,a]=el.dataset.w.split(":");if(W[k])W[k](el,a)})}
+const bullets=pts=>pts.map(p=>`<li>${deco(esc(p))}</li>`).join("");
+function header(){
+ const n=ALL.filter(mastered).length;
+ $("#mtxt").textContent=n+" of "+ALL.length+" questions mastered";
+ $("#mbar").style.width=(100*n/ALL.length)+"%";
+}
+const modPct=m=>[m.quiz.filter(mastered).length,m.quiz.length];
+function tabs(t){document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===t))}
+function steps(m){
+ const out=CONCEPT[m.id]?[{t:"concept"}]:[];
+ m.lesson.forEach(s=>{out.push({t:"rule",s});s.qs.forEach(q=>out.push({t:"q",q}))});
+ out.push({t:"end"});
+ return out;
+}
+function nextUp(){
+ if(st.last&&byId[st.last]){const m=byId[st.last];const[n,t]=modPct(m);const p=st.pos[m.id]||0;if(n<t||p>0&&p<steps(m).length-1)return m}
+ return MODULES.find(m=>modPct(m)[0]<m.quiz.length)||null;
+}
+const DRAGON=`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M50 8c8 10 10 20 6 30 10-6 22-6 32 2-10 2-16 8-18 16 8 4 14 12 14 24-8-8-18-10-26-6l-8 18-8-18c-8-4-18-2-26 6 0-12 6-20 14-24-2-8-8-14-18-16 10-8 22-8 32-2-4-10-2-20 6-30z"/></svg>`;
+function home(){
+ tabs("home");
+ const m=nextUp();
+ const wrong=ALL.filter(q=>st[q.id]===0).length;
+ let weak=null,wn=0;MODULES.forEach(x=>{const c=x.quiz.filter(q=>st[q.id]===0).length;if(c>wn){wn=c;weak=x}});
+ let hero;
+ if(m){
+  const S=steps(m),p=st.pos[m.id]||0,[n,t]=modPct(m);
+  const started=p>0&&p<S.length-1;
+  hero=`<div class="next card">${DRAGON}<span class="lab">${started?"Continue where you left off":"Next up"} · ${esc(m.group)}</span><h2>${esc(m.title)}</h2><span>${started?`Step ${p+1} of ${S.length}`:`${S.length} short steps`} · ${n} of ${t} questions mastered</span><div class="bar"><i style="width:${100*(started?p/(S.length-1):n/t)}%"></i></div><button class="btn" data-flow="${m.id}">${started?"Continue":"Start"}</button></div>`;
+ }else hero=`<div class="next card">${DRAGON}<span class="lab">All chapters mastered</span><h2>Dragonslayer</h2><span>Keep sharp with a mixed quiz.</span></div>`;
+ V().innerHTML=`<div class="rbcard" id="rbcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
+ drawRbCard();
+ $("#mix").onclick=()=>{const fresh=ALL.filter(q=>!mastered(q));quizRun(shuffle(fresh.length>=10?fresh:ALL).slice(0,10),"Mixed quiz")};
+ $("#rev").onclick=()=>quizRun(ALL.filter(q=>st[q.id]===0),"Review mistakes");
+}
+function learn(){
+ tabs("learn");
+ const groups=[...new Set(MODULES.map(m=>m.group))];
+ V().innerHTML=groups.map(g=>`<h2 class="grp">${esc(g)}</h2><div class="mods">`+MODULES.filter(m=>m.group===g).map(m=>{const[n,t]=modPct(m);return `<button class="mod" data-flow="${m.id}"><span class="tick ${n===t?"full":""}">${n===t?"✓":n}</span><span><b>${esc(m.title)}</b><small>Pages ${esc(m.pages)} · ${n}/${t} mastered</small><div class="bar"><i style="width:${100*n/t}%"></i></div></span><span class="chip">${steps(m).length-1} steps</span></button>`}).join("")+`</div>`).join("");
+}
+/* lesson flow */
+let F=null;
+function flow(id,at){
+ const m=byId[id];if(!m)return learn();
+ tabs("learn");
+ const S=steps(m);
+ let i=at!==undefined?at:(st.pos[id]||0);
+ if(i>=S.length-1)i=0;
+ F={m,S,i,right:0,total:0};
+ st.last=id;save();
+ drawFlow();
+}
+function drawFlow(){
+ const{m,S,i}=F;const s=S[i];
+ st.pos[m.id]=s.t==="end"?0:i;save();
+ const dots=S.slice(0,-1).map((x,k)=>`<i class="${k<i?"d":k===i?"c":""}"></i>`).join("");
+ let body="",canNext=true;
+ if(s.t==="rule"){
+  body=`<div class="card rule"><div class="kind">Rule <button class="chip pg" data-pg="${String(s.s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.s.h)}">p. ${s.s.p}</button></div><h2>${esc(s.s.h)}</h2>${secBody(m,s.s,true)}</div>`;
+ }else if(s.t==="concept"){
+  body=`<div class="card rule"><div class="kind">The idea <button class="chip pg" data-pg="${String(esc(m.pages)).match(/\d+/)[0]}" data-ref="ch:${m.id}">p. ${esc(m.pages)}</button></div><h2>${esc(m.title)}</h2>${conceptHTML(m)}</div>`;
+ }else if(s.t==="q"){
+  if(!s.order)s.order=shuffle(s.q.o.map((_,k)=>k));
+  body=`<div class="card"><div class="kind">Quick check</div>${qHTML(s.q,s.order,s.ans)}</div>`;
+  canNext=s.ans!==undefined;
+ }else if(s.t==="tool"){
+  body=`<div class="card"><div class="kind">Try it</div><h2 style="font-size:24px;margin-bottom:6px">${esc(TOOLS[s.k].name)}</h2><p class="soft" style="margin:0 0 10px">${esc(TOOLS[s.k].desc)}</p><div class="toolbox" id="tb"></div></div>`;
+ }else{
+  const nx=MODULES[MODULES.indexOf(m)+1];
+  const[n,t]=modPct(m);
+  body=`<div class="card done"><div class="big">${n}/${t}</div><p>${esc(m.title)} complete${F.total?` · ${F.right} of ${F.total} right this time`:""}.</p><div class="act" style="justify-content:center;position:static;background:none">${n<t?`<button class="btn" id="again">Quiz the missed ones</button>`:""}${nx?`<button class="btn pri" data-flow="${nx.id}" data-fresh="1">Next: ${esc(nx.title)}</button>`:`<button class="btn pri" data-go="home">Home</button>`}</div></div>`;
+ }
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="lnk" data-read="${m.id}">Read whole chapter</button></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(m.title)}</h2><div class="dots">${dots}</div>${body}${s.t==="end"?"":`<div class="act"><button class="btn" id="fb" ${i===0?"disabled":""}>Back</button><button class="btn pri" id="fn" ${canNext?"":"disabled"}>${s.t==="rule"||s.t==="concept"?"Got it":"Next"}</button></div>`}`;
+ mount(V());
+ const a=$("#again");if(a)a.onclick=()=>quizRun(m.quiz.filter(q=>!mastered(q)),m.title);
+ const fb=$("#fb"),fn=$("#fn");
+ if(fb)fb.onclick=()=>{if(F.i>0){F.i--;drawFlow()}};
+ if(fn)fn.onclick=()=>{F.i++;drawFlow();window.scrollTo({top:0})};
+}
+function qHTML(q,order,ans){
+ const done=ans!==undefined;
+ const opts=order.map((oi,k)=>`<button class="opt${done&&oi===q.a?" good":""}${done&&oi===ans&&ans!==q.a?" wrong":""}" data-o="${oi}" ${done?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span></button>`).join("");
+ const fb=done?`<div class="fb${ans===q.a?"":" x"}"><b>${ans===q.a?"Correct.":"Not quite. The answer is: "+esc(q.o[q.a])}</b>${esc(q.e)} <button class="chip pg" data-pg="${q.p}" data-ref="${q.id}">Rulebook p. ${q.p}</button></div>`:"";
+ return `<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>${fb}`;
+}
+function record(q,oi){st[q.id]=oi===q.a?1:0;save();header()}
+/* standalone quiz runs */
+let R=null;
+function quizRun(list,label){
+ if(!list.length)return;
+ F=null;R={list:shuffle(list).map(q=>({q,order:shuffle(q.o.map((_,k)=>k))})),i:0,score:0,label};
+ drawRun();
+}
+function drawRun(){
+ const z=R;
+ if(z.i>=z.list.length){
+  const miss=z.list.filter(x=>x.ans!==x.q.a).map(x=>x.q);
+  V().innerHTML=`<div class="card done"><div class="big">${z.score}/${z.list.length}</div><p>${esc(z.label)} finished.</p><div class="act" style="justify-content:center;position:static;background:none">${miss.length?`<button class="btn" id="again">Retry the ${miss.length} missed</button>`:""}<button class="btn pri" data-go="home">Home</button></div></div>`;
+  const a=$("#again");if(a)a.onclick=()=>quizRun(miss,"Retry");
+  return;
+ }
+ const x=z.list[z.i];
+ const dots=z.list.map((_,k)=>`<i class="${k<z.i?"d":k===z.i?"c":""}"></i>`).join("");
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Stop</button><span class="soft">${esc(z.label)} · ${z.i+1} of ${z.list.length}</span></div><div class="dots">${dots}</div><div class="card"><div class="kind">${esc(x.q.mod.title)}</div>${qHTML(x.q,x.order,x.ans)}</div><div class="act"><button class="btn" data-flow="${x.q.mod.id}" data-at="0">Learn this chapter</button><button class="btn pri" id="fn" ${x.ans===undefined?"disabled":""}>${z.i+1<z.list.length?"Next":"See result"}</button></div>`;
+ $("#fn").onclick=()=>{z.i++;drawRun();window.scrollTo({top:0})};
+}
+function answer(oi){
+ if(R&&!F){const x=R.list[R.i];if(x.ans!==undefined)return;x.ans=oi;if(oi===x.q.a)R.score++;record(x.q,oi);drawRun();return}
+ if(F){const s=F.S[F.i];if(s.t!=="q"||s.ans!==undefined)return;s.ans=oi;F.total++;if(oi===s.q.a)F.right++;record(s.q,oi);drawFlow()}
+}
+function read(id){
+ const m=byId[id];if(!m)return learn();
+ tabs("learn");F=null;
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="btn pri sm" data-flow="${m.id}" data-at="0">Start lessons</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0 4px">${esc(m.title)}</h2><p class="soft" style="margin:0 0 8px">Pages ${esc(m.pages)}</p>${conceptHTML(m)}`+m.lesson.map(s=>`<div class="sec"><h3>${esc(s.h)} <button class="chip pg" data-pg="${String(s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.h)}">p. ${s.p}</button></h3>${secBody(m,s,true)}</div>`).join("");
+ mount(V());
+ window.scrollTo({top:0});
+}
+/* ---------- practice tools ---------- */
+const HEADS=["Death","Famine","Pestilence","War"];
+const DS={start:5,who:"A",heads:null,fame:{A:0,B:0},log:"Pick a head and hit it. Each hit stands for an Attack at least that many times the head's Armor."};
+function dsReset(){DS.heads=HEADS.map(n=>({n,lvl:DS.start,sh:{}}));DS.fame={A:0,B:0};DS.log="New Dragon: every head at level "+DS.start+". Control matches the highest head."}
+dsReset();
+const ctrlLvl=()=>Math.max(0,...DS.heads.map(h=>h.lvl));
+const l1=h=>h.lvl===0||!!h.sh[1];
+function ctrlEffect(L){
+ if(L===0)return"Defeated, along with the other four heads.";
+ if(DS.heads.every(l1))return"Won't attack: level 1 of all four other heads is marked.";
+ if([4,8,12].includes(L))return"Level "+L+": doesn't attack. Adds its bonus to every attack of the other heads.";
+ if([3,7,11].includes(L))return"Level "+L+": summons Apocalypse possessed enemies (no Fame or tokens for beating them).";
+ return"Level "+L+": attacks you like the other heads. It can never be attacked.";
+}
+function dsHit(k,n){
+ const h=DS.heads[k];if(h.lvl===0)return;
+ let l=h.lvl,c=0;
+ while(n>0&&l>=1){if(!h.sh[l]){h.sh[l]={w:DS.who,p:1};n--;c++}l--}
+ DS.log=c?`${DS.who==="A"?"You":"Your ally"} marked ${c} level${c>1?"s":""} of ${h.n}. The marker stays at ${h.lvl} until combat ends.`:`${h.n} has no unmarked levels left.`;
+}
+function dsEnd(){
+ const parts=[];
+ DS.heads.forEach(h=>{
+  let gained=0;Object.values(h.sh).forEach(s=>{if(s.p){DS.fame[s.w]++;s.p=0;gained++}});
+  if(!gained||h.lvl===0)return;
+  let l=h.lvl;while(l>=1&&h.sh[l])l--;
+  const old=h.lvl;h.lvl=l;
+  parts.push(l===0?`${h.n} defeated`:`${h.n} ${old}→${l}`);
+ });
+ DS.log=parts.length?"Combat over. "+parts.join(", ")+". Control is now "+(ctrlLvl()||"defeated")+".":"Combat over. Nothing was marked.";
+}
+function drawDS(el){
+ const C=ctrlLvl();
+ const box=(h)=>{let s="";for(let l=1;l<=DS.start;l++){const m=h.sh[l];s+=`<span class="${l===h.lvl?"cur ":""}${m?m.w+(m.p?" pend":""):""}">${l}</span>`}return s};
+ el.innerHTML=`<div class="ctl"><label>Starting level</label><span class="step"><button data-ds="minus" aria-label="Lower">−</button><span>${DS.start}</span><button data-ds="plus" aria-label="Raise">+</button></span><label>Attacking</label><span class="seg" style="margin:0"><button class="${DS.who==="A"?"on":""}" data-ds="A"><i class="sw" style="background:var(--gold)"></i>You</button><button class="${DS.who==="B"?"on":""}" data-ds="B"><i class="sw" style="background:var(--blue)"></i>Ally</button></span></div>
+ <div class="heads">${DS.heads.map((h,k)=>`<div class="head"><div class="hrow"><b>${h.n}</b><span class="st ${h.lvl&&h.sh[1]?"warn":""}">${h.lvl===0?"Defeated":h.sh[1]?"Level 1 marked: won't attack":"Level "+h.lvl}</span></div><div class="lv">${box(h)}</div><div class="hb"><button class="btn sm" data-hit="${k}:1" ${h.lvl?"":"disabled"}>Hit −1</button><button class="btn sm" data-hit="${k}:2" ${h.lvl?"":"disabled"}>−2 (2×)</button><button class="btn sm" data-hit="${k}:3" ${h.lvl?"":"disabled"}>−3 (3×)</button></div></div>`).join("")}
+ <div class="ctrlhead"><div class="hrow"><b>Control</b><span class="st">Level ${C||"—"}</span></div><p style="margin:6px 0 0">${esc(ctrlEffect(C))}</p></div></div>
+ <div class="log">${esc(DS.log)}</div>
+ <div class="score"><span><i class="sw" style="background:var(--gold)"></i>You: ${DS.fame.A} Fame</span><span><i class="sw" style="background:var(--blue)"></i>Ally: ${DS.fame.B} Fame</span><span class="soft" style="font-weight:400">1 Fame per level reduced; never for Control</span></div>
+ <div class="ctl" style="margin-top:12px"><button class="btn pri" data-ds="end">End combat</button><button class="btn" data-ds="reset">Reset</button></div>
+ <p class="note">Striped boxes are Shields placed this combat. The ringed box is the level marker, which only moves when combat ends. Real Armor and Attack values are printed on the head tokens.</p>`;
+ el.onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.hit){const[k,n]=b.dataset.hit.split(":").map(Number);dsHit(k,n)}
+  const a=b.dataset.ds;
+  if(a==="minus"&&DS.start>1){DS.start--;dsReset()}
+  if(a==="plus"&&DS.start<12){DS.start++;dsReset()}
+  if(a==="A"||a==="B")DS.who=a;
+  if(a==="end")dsEnd();
+  if(a==="reset")dsReset();
+  drawDS(el);
+ };
+}
+const ZG={type:"Ziggurat",m:[false,false,false],mine:false};
+const ZEN={Ziggurat:["green","purple","brown"],Pyramid:["gray","white","red"]};
+function drawZG(el){
+ const all=ZG.m.every(Boolean),can=!ZG.mine&&!all;
+ const reach=[can];for(let f=1;f<3;f++)reach[f]=reach[f-1]&&!ZG.m.slice(f).every(Boolean);
+ const leave=f=>reach[f]&&!ZG.m[f];
+ const fl=[2,1,0].map(f=>`<button class="floor${ZG.m[f]?" m":""}${reach[f]?"":" no"}" style="--w:${[100,82,64][f]}%" data-zf="${f}"><b>Floor ${f+1}${ZG.m[f]?" · taken":""}</b><small>Trap: roll ${3-f} ${3-f>1?"dice":"die"}${f===2?" (no choice)":", pick a colour"}</small><small>Enemy: possessed ${ZEN[ZG.type][f]}${leave(f)?" · you may fight and leave":reach[f]?" · can't leave here":" · can't reach"}</small></button>`).join("");
+ let v;
+ if(ZG.mine)v="You already have a Shield here, so you can't enter this site again this game.";
+ else if(all)v="All three floors are marked: nobody may enter.";
+ else{const ok=[0,1,2].filter(leave).map(f=>f+1);v=`You may enter. You can finish on floor ${ok.join(" or ")}.`+(!reach[1]?" You can't climb: floor 2 and every floor above it are taken.":!reach[2]?" You can't climb to floor 3: it's taken.":"")}
+ el.innerHTML=`<div class="seg">${["Ziggurat","Pyramid"].map(t=>`<button class="${ZG.type===t?"on":""}" data-zt="${t}">${t}</button>`).join("")}<button class="${ZG.mine?"on":""}" data-zm="1">I already won here</button></div><p class="soft" style="margin:0">Tap a floor to mark it as taken by another player.</p><div class="tower">${fl}</div><div class="verdict"><div><b>${esc(v)}</b></div><div>Units can't be used at all during the action. Heal only before combat; only Wounds taken in combat count towards knock out.</div><div>Win: the floor's reward, an Apocalypse Faction token, and your Shield on the floor. 2 Fame (Greatest Adventurer) at game end.</div></div>`;
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.zf)ZG.m[+b.dataset.zf]=!ZG.m[+b.dataset.zf];
+  if(b.dataset.zt)ZG.type=b.dataset.zt;
+  if(b.dataset.zm)ZG.mine=!ZG.mine;
+  drawZG(el)};
+}
+const TT={pc:"Solo",round:1,lair:false};
+const TURNS={Solo:["destroy","none","attack","none","destroy"],"2 players":["none","attack","destroy","attack","destroy"],"3 players":["destroy","attack","attack","attack","destroy"],"4 players":["attack","attack","attack","attack","destroy"]};
+function drawTT(el){
+ const t=TURNS[TT.pc];
+ const lab={destroy:"Destroy a site",attack:"Attack a player",none:"Nothing"};
+ const R=TT.round;
+ el.innerHTML=`<div class="seg">${Object.keys(TURNS).map(k=>`<button class="${TT.pc===k?"on":""}" data-tp="${k}">${k}</button>`).join("")}</div>
+ <div class="turns">${t.map((a,k)=>`<div class="${a==="attack"?"atk":a==="destroy"?"des":""}"><b>${k<4?"Turn "+(k+1):"Turn 5+"}</b>${lab[a]}</div>`).join("")}</div>
+ <p class="soft" style="margin:0 0 12px">The Dragon always acts last in the Round. No turns after End of Round is announced, and none ever again after it's first attacked in its lair.</p>`+(el.classList.contains("wbox")?"":`<div class="ctl"><label>Round</label><span class="step"><button data-tr="-1" aria-label="Earlier">−</button><span>${R}</span><button data-tr="1" aria-label="Later">+</button></span><button class="btn sm ${TT.lair?"pri":""}" data-tl="1">${TT.lair?"Lair revealed":"Lair not revealed"}</button></div>
+ <div class="verdict"><div><b>Air attack in Round ${R}:</b> Death, Famine, Pestilence and War each attack as level ${R} (Control is ignored). Afterwards the player gains ${R} Fame.</div>
+ <div><b>Target:</b> ${TT.lair?"the site or player closest to a lair space":"the site or player furthest from the portal"}, counted in revealed spaces. Ties: the player with the lowest Tactic chooses.</div>
+ <div><b>Protection:</b> keep, mage tower, city or crystal mine stops 2 heads; another inhabited site stops 1; a magical glade stops heads for mana (blue Death, white Famine, green Pestilence, red War). A site used this way is then destroyed, except a city.</div></div>`);
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.tp)TT.pc=b.dataset.tp;
+  if(b.dataset.tr)TT.round=Math.min(4,Math.max(1,TT.round+ +b.dataset.tr));
+  if(b.dataset.tl)TT.lair=!TT.lair;
+  drawTT(el)};
+}
+W.dsim=drawDS;W.zig=drawZG;W.turns=drawTT;const TOOLRENDER=W;
+window.__openSetup=(id,mode,p)=>{SU.id=id;SU.mode=mode;SU.p=p;go("setup")};
+function tools(){
+ tabs("tools");F=null;
+ V().innerHTML=`<h2 class="grp">Practice</h2><div class="duo">${Object.entries(TOOLS).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
+}
+function tool(k){
+ if(!TOOLS[k])return tools();
+ tabs("tools");F=null;
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="tools">← Practice</button></div><h2 style="font-size:clamp(22px,3.4vw,28px);margin:4px 0 6px">${esc(TOOLS[k].name)}</h2><p class="soft" style="margin:0 0 12px">${esc(TOOLS[k].desc)}</p><div id="tb"></div>`;
+ TOOLRENDER[k]($("#tb"));
+}
+/* ---------- setup helper ---------- */
+const MODEN={comp:"Competitive",coop:"Cooperative",solo:"Solo"};
+const SU={id:SCN[0].id,mode:"coop",p:2};
+const tpl=(s,p)=>s.replace(/\{([^}]+)\}/g,(_,x)=>x.split("|")[p-2]).replace(/\[p\+(\d+)\]/g,(_,n)=>p+ +n).replace(/\[p\]/g,p);
+function setup(){
+ tabs("setup");F=null;
+ const sc=SCN.find(s=>s.id===SU.id)||SCN[0];
+ if(!sc.modes[SU.mode])SU.mode=Object.keys(sc.modes)[0];
+ const md=sc.modes[SU.mode],solo=SU.mode==="solo",p=solo?1:SU.p;
+ const key=sc.id+"-"+SU.mode+"-"+p;
+ const ticks=st.ticks[key]||[];
+ const secs=[["Setup",md.setup],["Special rules",md.rules],["Game end",md.end],["Scoring",md.score]];
+ let n=0;
+ const list=secs.map(([h,items])=>`<h3 class="grp" style="font-size:17px">${h}</h3>`+items.map(it=>{const id=n++;const on=ticks.includes(id);return `<label class="chk${on?" on":""}"><input type="checkbox" data-tk="${id}" ${on?"checked":""}><span>${deco(esc(solo?it.replace(/\{[^}]*\}/g,""):tpl(it,p)))}</span></label>`}).join("")).join("");
+ const done=ticks.length;
+ V().innerHTML=`<h2 class="grp">Scenario setup helper</h2><select id="ssel" aria-label="Scenario">${SCN.map(s=>`<option value="${s.id}" ${s.id===sc.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+ <div class="seg" style="margin-top:12px">${Object.keys(sc.modes).map(k=>`<button class="${SU.mode===k?"on":""}" data-sm="${k}">${MODEN[k]}</button>`).join("")}</div>
+ ${solo?"":`<div class="seg">${[2,3,4].map(k=>`<button class="${SU.p===k?"on":""}" data-sp="${k}">${k} players</button>`).join("")}</div>`}
+ <p style="margin:4px 0"><b>${esc(sc.name)}</b> · ${MODEN[SU.mode]}${solo?"":" · "+p+" players"} · Rounds: ${esc(md.rounds)} <button class="chip pg" data-pg="${String(esc(sc.p)).match(/\d+/)[0]}" data-ref="ch:${({recon:"intro",blitz:"intro",council:"council",apoc:"againstapoc",horse:"againsthorse",dragon:"againstdragon",here:"apochere",cva:"cva",frac:"fractured",scc:"soloconq"})[sc.id]}">p. ${esc(sc.p)}</button></p>
+ ${setupVisual(sc.id,SU.mode,p,md.rounds)}<h3 class="vh">Checklist</h3><div class="ctl"><span class="soft">${done} of ${n} ticked</span><button class="btn sm" id="tclr">Clear ticks</button></div>${list}`;
+ $("#ssel").onchange=e=>{SU.id=e.target.value;setup()};
+ V().querySelectorAll("[data-tk]").forEach(c=>c.onchange=()=>{const id=+c.dataset.tk;let t=st.ticks[key]||[];t=c.checked?[...t,id]:t.filter(x=>x!==id);st.ticks[key]=t;save();c.closest(".chk").classList.toggle("on",c.checked);V().querySelector(".ctl .soft").textContent=t.length+" of "+n+" ticked"});
+ $("#tclr").onclick=()=>{delete st.ticks[key];save();setup()};
+}
+/* ---------- search ---------- */
+function find(){
+ tabs("find");F=null;
+ V().innerHTML=`<div class="pdfstat" id="pdfstat"></div><input class="srch" id="sq" type="search" placeholder="Search rules, e.g. psychic, oasis, Control" autocomplete="off"><div id="hits"><p class="soft">Type a word to search every rule and FAQ entry.</p></div>`;
+ refreshStat();const inp=$("#sq");inp.focus();
+ inp.oninput=()=>{
+  const t=inp.value.trim().toLowerCase();
+  if(t.length<2){$("#hits").innerHTML=`<p class="soft">Type a word to search every rule and FAQ entry.</p>`;return}
+  const re=new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+  const hits=[];
+  MODULES.forEach(m=>m.lesson.forEach(s=>s.pts.forEach(p=>{if((s.h+" "+p).toLowerCase().includes(t))hits.push({m,s,p})})));
+  $("#hits").innerHTML=hits.length?hits.slice(0,60).map(h=>`<div class="hit">${esc(h.p).replace(re,x=>`<mark>${x}</mark>`)}<br><small>${esc(h.m.title)} · ${esc(h.s.h)} · <button class="chip pg" data-pg="${String(h.s.p).match(/\d+/)[0]}" data-ref="${esc(h.m.id+"|"+h.s.h)}">p. ${h.s.p}</button></small></div>`).join(""):`<p class="soft">Nothing found for “${esc(t)}”.</p>`;
+ };
+}
+/* ---------- routing and events ---------- */
+function route(){
+ const h=location.hash.slice(1);
+ R=null;
+ if(h.startsWith("ch-"))return flow(h.slice(3));
+ if(h.startsWith("read-"))return read(h.slice(5));
+ if(h.startsWith("tool-"))return tool(h.slice(5));
+ if(h==="learn"){F=null;return learn()}
+ if(h==="tools")return tools();
+ if(h==="setup")return setup();
+ if(h==="find")return find();
+ F=null;home();
+}
+function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t||!V().contains(t))return;
+ if(t.dataset.o!==undefined)return answer(+t.dataset.o);
+ if(t.dataset.flow){const id=t.dataset.flow;if(t.dataset.fresh||t.dataset.at!==undefined)st.pos[id]=0;save();R=null;if(location.hash==="#ch-"+id)flow(id);else location.hash="ch-"+id;return}
+ if(t.dataset.read)return go("read-"+t.dataset.read);
+ if(t.dataset.tool)return go("tool-"+t.dataset.tool);
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.sm){SU.mode=t.dataset.sm;return setup()}
+ if(t.dataset.sp){SU.p=+t.dataset.sp;return setup()}
+});
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;
+ const k="1234".indexOf(e.key);
+ if(k>=0){const b=V().querySelectorAll(".opt:not(:disabled)")[k];if(b){b.click();return}}
+ if(e.key==="ArrowRight"||e.key==="Enter"){const n=$("#fn");if(n&&!n.disabled){e.preventDefault();n.click()}}
+ if(e.key==="ArrowLeft"){const b=$("#fb");if(b&&!b.disabled)b.click()}
+});
+let tx=null,ty=0;
+V().addEventListener("touchstart",e=>{if(e.target.closest(".toolbox,#tb,.wbox,select,input")){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+V().addEventListener("touchend",e=>{if(tx===null||!F)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)<70||Math.abs(dy)>60)return;if(dx<0){const n=$("#fn");if(n&&!n.disabled)n.click()}else{const b=$("#fb");if(b&&!b.disabled)b.click()}},{passive:true});
+
+/* ---------- rulebook viewer: the user's own PDF, read only in this browser ---------- */
+const PV={doc:null,page:1,zoom:1,loading:null};
+const pvEl=$("#pdfv"),pvBody=$("#pvBody");
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("mkad-rulebook",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbGet(){try{const db=await idb();return await new Promise(res=>{const t=db.transaction("f").objectStore("f").get("pdf");t.onsuccess=()=>res(t.result||null);t.onerror=()=>res(null)})}catch(e){return null}}
+async function idbPut(buf){try{const db=await idb();await new Promise(res=>{const t=db.transaction("f","readwrite");t.objectStore("f").put(buf,"pdf");t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function idbDel(){try{const db=await idb();await new Promise(res=>{const t=db.transaction("f","readwrite");t.objectStore("f").delete("pdf");t.oncomplete=res;t.onerror=res})}catch(e){}}
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error("load"));document.head.appendChild(sc)})}
+async function pdfLib(){
+ if(window.pdfjsLib&&window.pdfjsWorker)return window.pdfjsLib;
+ const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+ await loadScript(base+"pdf.min.js");await loadScript(base+"pdf.worker.min.js");
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";
+ return window.pdfjsLib;
+}
+function pvMsg(html){pvBody.innerHTML=`<div class="pmsg">${html}</div>`}
+function pvAsk(extra){
+ pvMsg(`<h3>Open your rulebook</h3><p>Choose your copy of the Apocalypse Dragon rulebook PDF. It stays on this device: the trainer reads it here and never uploads it.</p><p>No copy yet? Download it from <a href="${BGG}" target="_blank" rel="noopener">BoardGameGeek</a> (free account needed).</p>${extra||""}<label class="btn pri" for="pvFile">Choose PDF</label><input type="file" id="pvFile" accept="application/pdf,.pdf">`);
+ $("#pvFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;pvMsg("<p>Reading your PDF…</p>");const buf=await f.arrayBuffer();await openDoc(buf.slice(0),true)};
+}
+async function openDoc(buf,store){
+ try{
+  pvMsg("<p>Loading the PDF viewer…</p>");
+  const lib=await pdfLib();
+  if(store)await idbPut(buf.slice(0));
+  PV.doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+  if(PV.doc.numPages<40)pvAsk(`<p><b>That file has ${PV.doc.numPages} pages; the rulebook has 48.</b> Page numbers may not line up.</p>`);
+  renderPage();
+  refreshStat();
+ }catch(e){PV.doc=null;if(!store&&String(e.message)!=="load")idbDel();pvAsk(`<p><b>Couldn't open that file${String(e.message)==="load"?": the PDF viewer couldn't load. Check your connection":""}.</b></p>`)}
+}
+async function renderPage(scrollTo){
+ if(!PV.doc)return;
+ const n=PV.page=clamp(PV.page,1,PV.doc.numPages);
+ const R=PV.ref,items=PV.items||[];
+ $("#pvNum").textContent=items.length>1?`${PV.idx+1} of ${items.length} · p. ${n}`:`p. ${n}`;
+ drawTabs();
+ const page=await PV.doc.getPage(n);
+ const w=Math.min(pvBody.clientWidth-24,900)*PV.zoom;
+ const vp0=page.getViewport({scale:1});const scale=w/vp0.width;const dpr=Math.min(window.devicePixelRatio||1,2.5);
+ const vp=page.getViewport({scale:scale*dpr});
+ const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;const cw=vp.width/dpr,ch=vp.height/dpr;c.style.width=cw+"px";c.style.height=ch+"px";
+ await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+ if(PV.page!==n)return;
+ const wrap=document.createElement("div");wrap.className="pwrap";wrap.style.width=cw+"px";wrap.appendChild(c);
+ const box=(r,cls)=>{const d=document.createElement("div");d.className="hl "+cls;d.style.left=(r[1]*100)+"%";d.style.top=(r[2]*100)+"%";d.style.width=((r[3]-r[1])*100)+"%";d.style.height=((r[4]-r[2])*100)+"%";wrap.appendChild(d);return d};
+ let target=null;
+ if(R){R.s.filter(r=>r[0]===n).forEach(r=>box(r,"s"));R.f.filter(r=>r[0]===n).forEach(r=>{const d=box(r,"f");const it=items[PV.idx];if(it&&it===r){d.classList.add("cur");target=r}});
+  if(!target){const it=items[PV.idx];if(it&&it[0]===n)target=it}}
+ pvBody.innerHTML="";pvBody.appendChild(wrap);
+ if(target&&scrollTo!==false){pvBody.scrollTop=Math.max(0,target[2]*ch-70);pvBody.scrollLeft=Math.max(0,target[1]*cw-16)}else pvBody.scrollTop=0;
+}
+function drawTabs(){
+ const t=$("#pvTabs");const R=PV.ref;
+ if(!R||!PV.doc){t.classList.remove("on");t.innerHTML="";return}
+ const pages=[...new Set(R.s.concat(R.f).map(r=>r[0]))].sort((a,b)=>a-b);
+ t.classList.add("on");
+ t.innerHTML=`<button class="free" data-pp="${PV.page-1}" aria-label="Previous page">‹ page</button>`+pages.map(p=>`<button class="${p===PV.page?"on":""}" data-pp="${p}">p. ${p}${R.f.some(r=>r[0]===p)?" ●":""}</button>`).join("")+`<button class="free" data-pp="${PV.page+1}" aria-label="Next page">page ›</button>`;
+}
+$("#pvTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=+b.dataset.pp;const k=(PV.items||[]).findIndex(r=>r[0]===p);if(k>=0)PV.idx=k;PV.page=p;renderPage()};
+function step(d){
+ const items=PV.items||[];
+ if(items.length>1){PV.idx=(PV.idx+d+items.length)%items.length;PV.page=items[PV.idx][0]}else PV.page+=d;
+ renderPage();
+}
+async function openPage(n,ref){
+ const R=ref&&REFS[ref]&&(REFS[ref].s.length||REFS[ref].f.length)?REFS[ref]:null;
+ PV.ref=R;PV.items=R?(R.f.length?R.f:R.s):null;PV.idx=0;
+ PV.page=R?PV.items[0][0]:n;
+ pvEl.classList.add("open");document.body.style.overflow="hidden";$("#pvClose").focus();
+ if(PV.doc)return renderPage();
+ pvMsg("<p>Looking for your saved rulebook…</p>");
+ const buf=await idbGet();
+ if(buf)return openDoc(buf,false);
+ pvAsk();
+}
+function pvClose(){pvEl.classList.remove("open");document.body.style.overflow=""}
+$("#pvClose").onclick=pvClose;
+$("#pvPrev").onclick=()=>step(-1);
+$("#pvNext").onclick=()=>step(1);
+$("#pvIn").onclick=()=>{PV.zoom=Math.min(3,PV.zoom*1.4);renderPage()};
+$("#pvBody").addEventListener("dblclick",()=>{PV.zoom=PV.zoom>1?1:1.8;renderPage()});
+$("#pvOut").onclick=()=>{PV.zoom=Math.max(1,PV.zoom/1.4);renderPage()};
+document.addEventListener("keydown",e=>{if(!pvEl.classList.contains("open"))return;if(e.key==="Escape")pvClose();if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1);e.stopPropagation()},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button.chip.pg");if(!b)return;e.preventDefault();e.stopPropagation();openPage(+b.dataset.pg,b.dataset.ref)},true);
+async function refreshStat(){const el=$("#pdfstat");if(!el)return;const has=PV.doc||await idbGet();el.innerHTML=has?`<span>${ic("card","ic lg")} Rulebook PDF saved in this browser. Tap any page reference to open it.</span><button class="btn sm" id="pvForget">Forget it</button>`:`<span>${ic("card","ic lg")} Tap any page reference to open that page from your own rulebook PDF.</span>`;const f=$("#pvForget");if(f)f.onclick=async()=>{await idbDel();PV.doc=null;refreshStat()}}
+window.__refreshStat=refreshStat;
+
+
+/* ---------- home: optional rulebook card ---------- */
+const BGG="https://boardgamegeek.com/filepage/320488/mage-knight-the-apocalypse-dragon-rulebook";
+async function drawRbCard(msg){
+ const el=$("#rbcard");if(!el)return;
+ const has=!!(PV.doc||await idbGet());
+ if(!$("#rbcard"))return;
+ if(has){
+  el.className="rbcard done";
+  el.innerHTML=`<span class="rbic">${ic("card","ic xl")}</span><div><b>Rulebook added ✓</b><p>Tap any page reference ↗ to open that page with the rule highlighted.</p></div><div class="rbb"><button class="btn sm pri" id="rbOpen">Open rulebook</button><button class="btn sm" id="rbDel">Remove</button></div>`;
+  $("#rbOpen").onclick=()=>openPage(1);
+  $("#rbDel").onclick=async()=>{await idbDel();PV.doc=null;drawRbCard()};
+ }else{
+  el.className="rbcard";
+  el.innerHTML=`<span class="rbic">${ic("card","ic xl")}</span><div><b>Add the rulebook (optional)</b><p>Download the official rulebook PDF from BoardGameGeek (free account needed): <a href="${BGG}" target="_blank" rel="noopener">Mage Knight: The Apocalypse Dragon rulebook</a>. Then add it here.</p><p>It's optional, but it makes the trainer better: every page reference ↗ opens the exact page with the rule highlighted. The file stays on this device and is never uploaded.</p>${msg?`<p class="rberr">${msg}</p>`:""}</div><div class="rbb"><label class="btn sm pri" for="rbFile">Add rulebook PDF</label><input type="file" id="rbFile" accept="application/pdf,.pdf"></div>`;
+  $("#rbFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const buf=await f.arrayBuffer();
+   const head=new TextDecoder().decode(new Uint8Array(buf.slice(0,5)));
+   if(head!=="%PDF-")return drawRbCard("That file isn't a PDF. BoardGameGeek download links expire after a couple of minutes: download it again and let it finish before adding it.");
+   await idbPut(buf);PV.doc=null;drawRbCard()};
+ }
+}
+window.addEventListener("hashchange",route);
+header();route();
+}
+</script>
+</body>
+</html>

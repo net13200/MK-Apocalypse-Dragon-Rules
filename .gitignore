@@ -1,0 +1,9 @@
+# The rulebook is WizKids' copyrighted work: never commit it.
+/rulebook/
+*.pdf
+
+# Generated
+dist/
+build/
+__pycache__/
+node_modules/
