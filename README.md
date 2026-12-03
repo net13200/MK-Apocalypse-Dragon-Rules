@@ -6,6 +6,7 @@ An interactive, phone-first trainer for every new rule in the **Mage Knight: The
 - **191 quiz questions**, each pointing to its rulebook page, with progress, mistakes review and a mixed quiz.
 - **Practice tools**: Dragon combat simulator, air attack, ziggurat floors, Psychic Block, possessed enemy builder, Quest offer and more.
 - **Setup helper** for every scenario, mode and player count: components to take out, a map drawing, a round timeline and a checklist.
+- **Installable**: add it to your home screen (iPhone: Share → Add to Home Screen). It opens like an app and works offline.
 - **Rulebook viewer (optional)**: add your own copy of the rulebook PDF and every page reference opens that page with the exact paragraphs highlighted. The PDF stays in your browser and is never uploaded.
 
 Get the rulebook from BoardGameGeek (free account): https://boardgamegeek.com/filepage/320488/mage-knight-the-apocalypse-dragon-rulebook
@@ -13,7 +14,7 @@ Get the rulebook from BoardGameGeek (free account): https://boardgamegeek.com/fi
 ## Build and run
 
 ```sh
-python3 build.py          # writes dist/index.html (one self-contained page)
+python3 build.py          # writes dist/: index.html, manifest, icons, service worker
 open dist/index.html      # or serve the folder: python3 -m http.server -d dist
 ```
 
@@ -41,6 +42,14 @@ python3 tools/rulebook/blocks.py                       # PDF -> build/blocks.jso
 node tools/rulebook/match.js                           # -> src/refs.js, build/match-report.txt
 python3 tools/rulebook/check.py "psychic|Blocking it" "psychic-4"   # eyeball -> build/check.png
 ```
+
+## App icon
+
+`python3 tools/icons/make_icons.py` redraws `assets/*.png` (needs Pillow).
+
+## Claude Code
+
+`docs/claude-code-prompt.md` is a ready-made prompt for starting a Claude Code session on this repo.
 
 ## Copyright
 

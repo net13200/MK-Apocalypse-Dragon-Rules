@@ -1,0 +1,16 @@
+{
+  "name": "Apocalypse Dragon Rules Trainer",
+  "short_name": "MK Dragon",
+  "description": "Learn every rule of the Mage Knight expansion The Apocalypse Dragon: lessons, diagrams, practice tools, scenario setup and quizzes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#efe6d6",
+  "theme_color": "#7d1d1b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

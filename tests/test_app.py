@@ -43,7 +43,25 @@ def main():
     httpd, url = serve()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width": 400, "height": 860})
+        # The service worker would bypass request routing, so the main checks run without it;
+        # a separate context below checks that it registers.
+        sw_page = browser.new_context().new_page()
+        sw_page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
+        sw_page.goto(url)
+        check(sw_page.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)"), "service worker registers")
+        # offline: the page opens from the cache, both by its own URL and the installed start URL
+        sw_page.context.set_offline(True)
+        for u in [url, url.replace("index.html", "")]:
+            try:
+                sw_page.goto(u)
+                ok = sw_page.evaluate("typeof MODULES!=='undefined'&&!!document.querySelector('.next')")
+            except Exception:
+                ok = False
+            check(ok, "works offline: %s" % (u.rsplit("/", 1)[-1] or "start URL"))
+        ok = sw_page.evaluate("fetch('icon-192.png').then(r=>r.ok).catch(()=>false)")
+        check(ok, "works offline: icon from cache")
+        sw_page.context.close()
+        page = browser.new_context(viewport={"width": 400, "height": 860}, service_workers="block").new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
@@ -56,6 +74,11 @@ def main():
         page.wait_for_timeout(400)
         check(page.locator("#rbcard").count() == 1, "home shows the rulebook card first")
         check("boardgamegeek.com" in page.inner_html("#rbcard"), "rulebook card links to BoardGameGeek")
+
+        for asset in ["manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]:
+            check(page.request.get(url.replace("index.html", asset)).ok, "installable: %s is served" % asset)
+        manifest = page.request.get(url.replace("index.html", "manifest.webmanifest")).json()
+        check(manifest.get("display") == "standalone" and len(manifest.get("icons", [])) >= 3, "manifest is standalone with icons")
 
         modules = page.evaluate("MODULES.map(m=>m.id)")
         for m in modules:
