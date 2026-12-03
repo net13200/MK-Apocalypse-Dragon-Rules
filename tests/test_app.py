@@ -157,6 +157,22 @@ def main():
         check(page.locator(".done").count() == 1 and "Ready for" in page.inner_text(".done"), "game night path runs to the end")
         check(page.locator("[data-setup]").count() == 1, "path end links to the setup helper")
 
+        # tricky rules: refresher list and quiz, all rules or one scenario
+        page.goto(url + "#tricky")
+        page.wait_for_timeout(200)
+        n_all = page.locator("details.flip").count()
+        check(n_all >= 40, "tricky rules lists exceptions and FAQ (%d)" % n_all)
+        page.locator("details.flip summary").first.click()
+        check(page.locator("details.flip[open] .ans").count() == 1, "tricky rules: a card flips open")
+        page.select_option("#tsel", "dragon")
+        page.wait_for_timeout(150)
+        n_dragon = page.locator("details.flip").count()
+        check(0 < n_dragon < n_all, "tricky rules: scenario filter (%d)" % n_dragon)
+        check(page.evaluate("document.documentElement.scrollWidth") <= 400, "tricky rules: no sideways scroll")
+        page.click("#tq")
+        page.wait_for_timeout(150)
+        check("Tricky rules" in page.inner_text(".flowtop"), "tricky rules quiz starts")
+
         check(page.evaluate("document.documentElement.scrollWidth") <= 400, "no sideways scroll at 400px")
 
         if PDF:

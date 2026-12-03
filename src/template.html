@@ -321,6 +321,14 @@ button.chip.pg:hover{background:color-mix(in srgb,var(--mar) 10%,transparent)}
 .phases span{font-size:14px;color:var(--soft)}
 .ppro{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 16px}
 .ppro i{display:block;height:100%;background:var(--gold)}
+.flip{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.flip summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;font-weight:700;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.flip summary::-webkit-details-marker{display:none}
+.flip summary::after{content:"Show";font-size:13px;color:var(--mar);border:1px solid currentColor;border-radius:999px;padding:1px 9px}
+.flip[open] summary::after{content:"Hide"}
+.flip .ans{padding:0 14px 12px;border-top:1px dashed var(--line)}
+.flip .ans b{display:block;color:var(--ok);margin-top:8px}
+.flip .miss{color:var(--bad);font-size:13px;font-weight:700}
 .start .tile{border-color:var(--gold);border-width:2px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
@@ -401,6 +409,10 @@ const pathQs=S=>S.filter(x=>x.t==="q").map(x=>x.q);
 /* which scenarios need each chapter (optional phases don't count) */
 const USED={};Object.entries(PATHS).forEach(([scn,P])=>P.phases.forEach(([h,keys])=>{if(h==="Optional")return;keys.forEach(k=>{const m=k.split("|")[0];if(m===SCNMOD[scn])return;(USED[m]=USED[m]||new Set()).add(scn)})}));
 const EXTRA_OF={};Object.values(EXTRAS).forEach(x=>x.k.forEach(k=>{const m=k.split("|")[0];EXTRA_OF[m]=1}));
+const TRICKRE=/\b(not|never|only|except|even|still|instead|unless|cannot|can't|doesn't|isn't|no longer)\b/i;
+const isTricky=q=>q.p>=46||TRICKRE.test(q.q+" "+q.e)||st[q.id]===0;
+/* missed first, then never answered, then the rest; shuffled within each group */
+const trickOrder=qs=>[0,undefined,1].flatMap(v=>shuffle(qs.filter(q=>st[q.id]===v)));
 function header(){
  const n=ALL.filter(mastered).length;
  $("#mtxt").textContent=n+" of "+ALL.length+" questions mastered";
@@ -435,7 +447,7 @@ function home(){
  const np=st.night&&PATHS[st.night.scn]?st.night:null;
  const npTxt=np?(()=>{const S=pathSteps(np.scn,np.mode);const i=(st.ppos||{})[np.scn+"-"+np.mode]||0;return `${esc(scnById[np.scn].name)} · ${MODEN[np.mode]}${i?` · step ${i+1} of ${S.length}`:""}`})():"Pick a scenario: learn just the rules it uses, in the order they come up.";
  hero+=`<div class="duo start">${fresh?"":`<button class="tile" data-go="big"><b>The big picture</b><small>What's new, how the pieces connect, and which scenarios use what.</small></button>`}<button class="tile" data-go="night"><b>Learn for game night</b><small>${npTxt}</small></button></div>`;
- V().innerHTML=`<div class="rbcard" id="rbcard"></div><div id="instcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
+ V().innerHTML=`<div class="rbcard" id="rbcard"></div><div id="instcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" data-go="tricky"><b>Tricky rules</b><small>Exceptions and FAQ rulings people get wrong. A refresher before you play.</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
  drawRbCard();drawInstall();
  $("#mix").onclick=()=>{const fresh=ALL.filter(q=>!mastered(q));quizRun(shuffle(fresh.length>=10?fresh:ALL).slice(0,10),"Mixed quiz")};
  $("#rev").onclick=()=>quizRun(ALL.filter(q=>st[q.id]===0),"Review mistakes");
@@ -571,10 +583,29 @@ function night(){
  <p class="soft" style="margin:0">${S.length-1} steps · ${qs.length} quick checks · ${n} mastered</p>
  <ol class="phases">${ph.map(p=>`<li><b>${esc(p.h)}</b><span>${p.ks.map(k=>esc(SEC[k].s.h)).join(" · ")}</span></li>`).join("")}</ol>
  <h3 class="vh">Add if they apply</h3>${extrasFor(sc.id,mode).map(([id,x])=>`<label class="chk xtra"><input type="checkbox" data-px="${id}" ${on.includes(id)?"checked":""}><span><b>${esc(x.t)}</b> · ${esc(x.d)}</span></label>`).join("")}
+ <p style="margin:14px 0 0"><button class="btn sm" id="ntrick">Tricky rules for this scenario</button></p>
  <div class="act">${pos?`<button class="btn" id="nrestart">Start over</button>`:`<button class="btn" data-setup="${sc.id}|${mode}">Setup helper</button>`}<button class="btn pri" data-path="${sc.id}|${mode}">${pos?`Continue (step ${pos+1})`:"Start"}</button></div>`;
  $("#nsel").onchange=e=>{st.night={scn:e.target.value,mode};save();night()};
  V().querySelectorAll("[data-px]").forEach(cb=>cb.onchange=()=>{st.px=st.px||{};let a=st.px[sc.id]||[];a=cb.checked?[...a,cb.dataset.px]:a.filter(x=>x!==cb.dataset.px);st.px[sc.id]=a;st.ppos=st.ppos||{};Object.keys(sc.modes).forEach(md=>delete st.ppos[sc.id+"-"+md]);save();night()});
+ $("#ntrick").onclick=()=>{st.tscope=sc.id;save();go("tricky")};
  const r=$("#nrestart");if(r)r.onclick=()=>{delete st.ppos[key];save();go("path-"+sc.id+"-"+mode)};
+ window.scrollTo({top:0});
+}
+/* ---------- tricky rules: exceptions and FAQ, most-missed first ---------- */
+function tricky(){
+ tabs("home");F=null;
+ const scope=st.tscope&&(st.tscope==="all"||PATHS[st.tscope])?st.tscope:"all";
+ let pool=ALL;
+ if(scope!=="all"){const sc=scnById[scope];const md=st.night&&st.night.scn===scope&&sc.modes[st.night.mode]?st.night.mode:Object.keys(sc.modes)[0];pool=pathQs(pathSteps(scope,md))}
+ const T=pool.filter(isTricky),missed=T.filter(q=>st[q.id]===0).length;
+ const order=[0,undefined,1].flatMap(v=>T.filter(q=>st[q.id]===v));
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Home</button></div><h2 class="grp" style="margin-top:4px">Tricky rules</h2><p class="soft" style="margin:0 0 10px">The rules most often played wrong: exceptions ("not", "only", "even if"), the FAQ rulings, and anything you've missed. Use it as a refresher before you play.</p>
+ <select id="tsel" aria-label="Which rules"><option value="all">All rules</option>${SCN.map(x=>`<option value="${x.id}" ${x.id===scope?"selected":""}>For ${esc(x.name)}</option>`).join("")}</select>
+ <p class="soft" style="margin:10px 0">${T.length} tricky rules${missed?` · ${missed} you've missed`:""}</p>
+ <div class="duo" style="margin-top:0"><button class="tile" id="tq" ${T.length?"":"disabled"}><b>Quiz me</b><small>${Math.min(10,T.length)} questions, the ones you missed first</small></button></div>
+ <h3 class="vh">Flip through them</h3>${order.map(q=>`<details class="flip"><summary><span>${st[q.id]===0?`<span class="miss">Missed · </span>`:""}${esc(q.q)}</span></summary><div class="ans"><b>${esc(q.o[q.a])}</b>${esc(q.e)} <button class="chip pg" data-pg="${q.p}" data-ref="${q.id}">p. ${q.p}</button> <span class="soft" style="font-size:13px">${esc(q.mod.title)}</span></div></details>`).join("")}`;
+ $("#tsel").onchange=e=>{st.tscope=e.target.value;save();tricky()};
+ $("#tq").onclick=()=>quizRun(trickOrder(T).slice(0,10),"Tricky rules");
  window.scrollTo({top:0});
 }
 /* ---------- practice tools ---------- */
@@ -725,6 +756,7 @@ function route(){
  if(h.startsWith("path-")){const[scn,mode]=h.slice(5).split("-");return pathFlow(scn,mode)}
  if(h==="big")return big();
  if(h==="night")return night();
+ if(h==="tricky")return tricky();
  if(h.startsWith("tool-"))return tool(h.slice(5));
  if(h==="learn"){F=null;return learn()}
  if(h==="tools")return tools();
