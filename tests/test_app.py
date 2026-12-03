@@ -43,7 +43,15 @@ def main():
     httpd, url = serve()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
-        page = browser.new_page(viewport={"width": 400, "height": 860})
+        # The service worker would bypass request routing, so the main checks run without it;
+        # a separate context below checks that it registers.
+        sw_page = browser.new_context().new_page()
+        sw_page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
+        sw_page.goto(url)
+        sw_page.wait_for_timeout(800)
+        check(sw_page.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.length)") >= 1, "service worker registers")
+        sw_page.context.close()
+        page = browser.new_context(viewport={"width": 400, "height": 860}, service_workers="block").new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
@@ -56,6 +64,11 @@ def main():
         page.wait_for_timeout(400)
         check(page.locator("#rbcard").count() == 1, "home shows the rulebook card first")
         check("boardgamegeek.com" in page.inner_html("#rbcard"), "rulebook card links to BoardGameGeek")
+
+        for asset in ["manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]:
+            check(page.request.get(url.replace("index.html", asset)).ok, "installable: %s is served" % asset)
+        manifest = page.request.get(url.replace("index.html", "manifest.webmanifest")).json()
+        check(manifest.get("display") == "standalone" and len(manifest.get("icons", [])) >= 3, "manifest is standalone with icons")
 
         modules = page.evaluate("MODULES.map(m=>m.id)")
         for m in modules:
