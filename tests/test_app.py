@@ -124,6 +124,55 @@ def main():
             page.wait_for_timeout(80)
             check(len(page.inner_text("#tb")) > 20, "practice tool %s renders" % tool)
 
+        # the big picture and learning paths
+        page.goto(url + "#big")
+        page.wait_for_timeout(200)
+        check(page.locator(".chain").count() == page.evaluate("BIG.chains.length"), "big picture shows every chain")
+        check(page.locator(".sys").count() >= 12, "big picture lists the systems")
+        check(page.evaluate("document.documentElement.scrollWidth") <= 400, "big picture: no sideways scroll")
+        bad = page.evaluate("""SCN.flatMap(sc=>Object.keys(sc.modes).map(md=>{const S=pathSteps(sc.id,md);
+            return S.filter(x=>x.t==='rule').length&&S.every(x=>x.t!=='rule'||x.m)?null:sc.id+'-'+md})).filter(Boolean)""")
+        check(not bad, "every scenario and mode has a path %s" % bad)
+        missing = page.evaluate("""[...Object.values(PATHS).flatMap(p=>p.phases.flatMap(x=>x[1])),...Object.values(EXTRAS).flatMap(x=>x.k)]
+            .map(k=>k.split('@')[0]).filter(k=>!MODULES.some(m=>m.lesson.some(x=>m.id+'|'+x.h===k)))""")
+        check(not missing, "path sections exist %s" % missing)
+        page.goto(url + "#night")
+        page.wait_for_timeout(200)
+        page.select_option("#nsel", "apoc")
+        before = page.locator(".phases > li").count()
+        page.locator("[data-px=coral]").check()
+        page.wait_for_timeout(100)
+        check(page.locator(".phases > li").count() == before + 1, "game night: an extra adds a part")
+        check(page.locator("[data-px=tiles]").count() == 0, "game night: extras already in the path are hidden")
+        check(page.evaluate("document.documentElement.scrollWidth") <= 400, "game night: no sideways scroll")
+        page.goto(url + "#path-council-comp")
+        page.wait_for_timeout(200)
+        for _ in range(200):
+            if page.locator(".done").count():
+                break
+            opt = page.locator(".opt:not(:disabled)")
+            if opt.count():
+                opt.first.click()
+            page.click("#fn")
+        check(page.locator(".done").count() == 1 and "Ready for" in page.inner_text(".done"), "game night path runs to the end")
+        check(page.locator("[data-setup]").count() == 1, "path end links to the setup helper")
+
+        # tricky rules: refresher list and quiz, all rules or one scenario
+        page.goto(url + "#tricky")
+        page.wait_for_timeout(200)
+        n_all = page.locator("details.flip").count()
+        check(n_all >= 40, "tricky rules lists exceptions and FAQ (%d)" % n_all)
+        page.locator("details.flip summary").first.click()
+        check(page.locator("details.flip[open] .ans").count() == 1, "tricky rules: a card flips open")
+        page.select_option("#tsel", "dragon")
+        page.wait_for_timeout(150)
+        n_dragon = page.locator("details.flip").count()
+        check(0 < n_dragon < n_all, "tricky rules: scenario filter (%d)" % n_dragon)
+        check(page.evaluate("document.documentElement.scrollWidth") <= 400, "tricky rules: no sideways scroll")
+        page.click("#tq")
+        page.wait_for_timeout(150)
+        check("Tricky rules" in page.inner_text(".flowtop"), "tricky rules quiz starts")
+
         check(page.evaluate("document.documentElement.scrollWidth") <= 400, "no sideways scroll at 400px")
 
         if PDF:
