@@ -1,6 +1,6 @@
 """Draw highlight boxes for some references onto rulebook pages to eyeball them.
 Usage: python3 tools/rulebook/check.py "psychic|Blocking it" "psychic-4" ...  -> build/check.png
-Needs: poppler-utils (pdftoppm) and Pillow."""
+Needs: poppler-utils (pdftoppm) and Pillow. Renders the CropBox, as the in-app viewer (pdf.js) does."""
 import json,subprocess,os,sys
 from PIL import Image,ImageDraw
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -14,7 +14,7 @@ for k in keys:
     r=refs[k]; pages=sorted(set(s[0] for s in r['s']))
     for p in pages[:2]:
         fn=os.path.join(PG,f'p{p}.png')
-        if not os.path.exists(fn): subprocess.run(['pdftoppm','-f',str(p),'-l',str(p),'-r','80','-png','-singlefile',PDF,fn[:-4]])
+        if not os.path.exists(fn): subprocess.run(['pdftoppm','-cropbox','-f',str(p),'-l',str(p),'-r','80','-png','-singlefile',PDF,fn[:-4]])
         im=Image.open(fn).convert('RGB'); W,H=im.size; d=ImageDraw.Draw(im,'RGBA')
         for s in r['s']:
             if s[0]==p: d.rectangle([s[1]*W,s[2]*H,s[3]*W,s[4]*H],fill=(255,200,0,50),outline=(200,150,0,255))

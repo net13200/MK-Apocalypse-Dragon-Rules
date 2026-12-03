@@ -44,7 +44,8 @@ for i,l in enumerate(lines):
 imgs={}
 for pi,pg in enumerate(pdf.pages):
     W,H=pg.width,pg.height
-    imgs[pi+1]=[(im["x0"],im["top"],im["x1"],im["bottom"]) for im in pg.images if (im["x1"]-im["x0"])*(im["bottom"]-im["top"])<0.3*W*H]
+    # component pictures only: decorative art (wider than a column or very tall) would swallow the next rules
+    imgs[pi+1]=[(im["x0"],im["top"],im["x1"],im["bottom"]) for im in pg.images if im["x1"]-im["x0"]<230 and im["bottom"]-im["top"]<160]
 out=[]
 for bi,b in enumerate(blocks):
     segs={}
@@ -68,5 +69,14 @@ for bi,b in enumerate(blocks):
             r=pc["r"];r[0]=min(r[0],l["x0"]);r[2]=max(r[2],l["x1"]);r[3]=max(r[3],l["bot"]);pc["t"]+=" "+l["txt"]
         prev=l
     out.append(dict(i=bi,head=b["head"].strip(),text=text,paras=[dict(p=q["p"],r=[round(v,1) for v in q["r"]],t=q["t"]) for q in paras],segs=[[p,col]+[round(v,1) for v in s] for (p,col),s in segs.items()]))
-json.dump(dict(blocks=out,size=[pdf.pages[0].width,pdf.pages[0].height]),open(os.path.join(ROOT,"build","blocks.json"),"w"))
+# pdf.js shows the CropBox (the trimmed page), but pdfplumber measures from the MediaBox
+# (the sheet with print margins), so shift every box into CropBox coordinates.
+cx0,ct,cx1,cb=pdf.pages[0].cropbox
+assert all(tuple(pg.cropbox)==tuple(pdf.pages[0].cropbox) for pg in pdf.pages), "pages have different CropBoxes"
+ctop=pdf.pages[0].height-cb  # CropBox top, measured from the top of the MediaBox
+def crop(r): return [round(r[0]-cx0,1),round(r[1]-ctop,1),round(r[2]-cx0,1),round(r[3]-ctop,1)]
+for b in out:
+    for q in b["paras"]: q["r"]=crop(q["r"])
+    b["segs"]=[s[:2]+crop(s[2:]) for s in b["segs"]]
+json.dump(dict(blocks=out,size=[cx1-cx0,cb-ct]),open(os.path.join(ROOT,"build","blocks.json"),"w"))
 print(len(out),"blocks written to build/blocks.json")
