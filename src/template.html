@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apocalypse Dragon Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7d1d1b">
+<meta name="description" content="Learn every rule of the Mage Knight expansion The Apocalypse Dragon.">
+<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MK Dragon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -280,6 +289,12 @@ button.chip.pg:hover{background:color-mix(in srgb,var(--mar) 10%,transparent)}
 .rbcard input{position:absolute;opacity:0;width:1px;height:1px}
 .rbcard label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .rberr{color:var(--bad);font-weight:700}
+.instcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;margin-bottom:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.instcard img{border-radius:11px}
+.instcard b{font-family:Cinzel,serif;font-size:18px;color:var(--mar)}
+.instcard p{margin:6px 0 0;font-size:16px}
+.instcard .soft{font-size:14px}
+.instcard .rbb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
 @media(max-width:600px){.turns{grid-template-columns:repeat(3,minmax(0,1fr))}.lv span{width:26px;height:26px}}
@@ -364,8 +379,8 @@ function home(){
   const started=p>0&&p<S.length-1;
   hero=`<div class="next card">${DRAGON}<span class="lab">${started?"Continue where you left off":"Next up"} · ${esc(m.group)}</span><h2>${esc(m.title)}</h2><span>${started?`Step ${p+1} of ${S.length}`:`${S.length} short steps`} · ${n} of ${t} questions mastered</span><div class="bar"><i style="width:${100*(started?p/(S.length-1):n/t)}%"></i></div><button class="btn" data-flow="${m.id}">${started?"Continue":"Start"}</button></div>`;
  }else hero=`<div class="next card">${DRAGON}<span class="lab">All chapters mastered</span><h2>Dragonslayer</h2><span>Keep sharp with a mixed quiz.</span></div>`;
- V().innerHTML=`<div class="rbcard" id="rbcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
- drawRbCard();
+ V().innerHTML=`<div class="rbcard" id="rbcard"></div><div id="instcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
+ drawRbCard();drawInstall();
  $("#mix").onclick=()=>{const fresh=ALL.filter(q=>!mastered(q));quizRun(shuffle(fresh.length>=10?fresh:ALL).slice(0,10),"Mixed quiz")};
  $("#rev").onclick=()=>quizRun(ALL.filter(q=>st[q.id]===0),"Review mistakes");
 }
@@ -734,6 +749,21 @@ async function drawRbCard(msg){
    await idbPut(buf);PV.doc=null;drawRbCard()};
  }
 }
+
+/* ---------- installable app ---------- */
+let deferredInstall=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function drawInstall(){
+ const el=$("#instcard");if(!el)return;
+ if(standalone()||st.noInstall||(!deferredInstall&&!isIOS)){el.innerHTML="";return}
+ el.innerHTML=`<div class="instcard"><img src="apple-touch-icon.png" alt="" width="48" height="48"><div><b>Install the trainer</b><p>${deferredInstall?"Add it to your home screen: it opens like an app and works offline.":"On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It opens like an app and works offline."}</p><p class="soft">An installed app keeps its own data, so add the rulebook PDF again inside it.</p></div><div class="rbb">${deferredInstall?`<button class="btn sm pri" id="instGo">Install</button>`:""}<button class="btn sm" id="instNo">Not now</button></div></div>`;
+ const g=$("#instGo");if(g)g.onclick=async()=>{deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;drawInstall()};
+ $("#instNo").onclick=()=>{st.noInstall=1;save();drawInstall()};
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;drawInstall()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;drawInstall()});
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 window.addEventListener("hashchange",route);
 header();route();
 }
