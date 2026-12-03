@@ -6,6 +6,7 @@ A single-page, phone-first rules trainer for the Mage Knight expansion *The Apoc
 - Build: `python3 build.py` → `dist/` (`index.html` with inlined scripts, manifest, icons, `sw.js`).
 - Test: `python3 tests/test_app.py` (Playwright, 400px viewport). Add `RULEBOOK_PDF=rulebook/rulebook.pdf` to also test the viewer; `PDFJS_DIR=...` serves pdf.js locally when offline.
 - Always build and run the tests after a change. CI (`.github/workflows/pages.yml`) runs the same and deploys `dist/` to GitHub Pages on push to `main`.
+- Work on a branch, open a PR, and merge it yourself (squash) once CI is green. Don't wait for approval.
 
 ## Layout
 - `src/template.html` – markup, CSS and app code (routing, home, lesson flow, quiz, setup helper, search, Dragon/ziggurat/turn tools, rulebook viewer). Data is inlined at `/*DATA*/`.
