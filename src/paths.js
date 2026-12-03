@@ -17,11 +17,11 @@ const BIG={
  ],
  /* how the systems feed each other: each chain is [icon, text, module] steps */
  chains:[
-  {t:"Possessed enemies",p:"7",s:[["psychic","A possessed token goes under a normal enemy","possessed"],["attack","It may change Armor and Attack, and add a Psychic Attack","psychic"],["faction","Defeat it: gain a Faction token","factions"]]},
-  {t:"Ziggurats and pyramids",p:"8",s:[["tile","Enter as your action, without Units","oasis"],["wound","A trap on every floor","oasis"],["psychic","Fight an Apocalypse possessed enemy, or climb","oasis"],["faction","Win: floor reward plus an Apocalypse token","factions"]]},
-  {t:"The Dragon",p:"10",s:[["attack","Hit a head hard enough","dragon"],["shield","Your Shield marks that level","dragon"],["fame","After combat it drops a level: Fame per level","dragon"]]},
-  {t:"Apocalypse is Here",p:"35",s:[["horse","A Horseman reaches a site","apochere"],["destroyed","The site is destroyed","horsemen"],["heads","The matching Dragon head goes up a level","apochere"]]},
-  {t:"Quests",p:"12",s:[["quest","Take a Quest card","quests"],["move","Complete its steps","quests"],["fame","Score quest points; some scenarios add Greatest Quester","quests"]]}
+  {t:"Possessed enemies",p:"7",r:"big:possessed",s:[["psychic","A possessed token goes under a normal enemy","possessed"],["attack","It may change Armor and Attack, and add a Psychic Attack","psychic"],["faction","Defeat it: gain a Faction token","factions"]]},
+  {t:"Ziggurats and pyramids",p:"8",r:"big:towers",s:[["tile","Enter as your action, without Units","oasis"],["wound","A trap on every floor","oasis"],["psychic","Fight an Apocalypse possessed enemy, or climb","oasis"],["faction","Win: floor reward plus an Apocalypse token","factions"]]},
+  {t:"The Dragon",p:"10",r:"big:dragon",s:[["attack","Hit a head hard enough","dragon"],["shield","Your Shield marks that level","dragon"],["fame","After combat it drops a level: Fame per level","dragon"]]},
+  {t:"Apocalypse is Here",p:"35",r:"big:here",s:[["horse","A Horseman reaches a site","apochere"],["destroyed","The site is destroyed","horsemen"],["heads","The matching Dragon head goes up a level","apochere"]]},
+  {t:"Quests",p:"12",r:"big:quests",s:[["quest","Take a Quest card","quests"],["move","Complete its steps","quests"],["fame","Score quest points; some scenarios add Greatest Quester","quests"]]}
  ],
  groups:[
   {g:"The big threats",ids:["dragon","horsemen"]},

@@ -129,6 +129,8 @@ def main():
         page.wait_for_timeout(200)
         check(page.locator(".chain").count() == page.evaluate("BIG.chains.length"), "big picture shows every chain")
         check(page.locator(".sys").count() >= 12, "big picture lists the systems")
+        unref = page.evaluate("[...document.querySelectorAll('#view button.chip.pg')].filter(b=>!REFS[b.dataset.ref]).map(b=>b.textContent)")
+        check(not unref, "big picture: every page chip has a highlight %s" % unref)
         check(page.evaluate("document.documentElement.scrollWidth") <= 400, "big picture: no sideways scroll")
         bad = page.evaluate("""SCN.flatMap(sc=>Object.keys(sc.modes).map(md=>{const S=pathSteps(sc.id,md);
             return S.filter(x=>x.t==='rule').length&&S.every(x=>x.t!=='rule'||x.m)?null:sc.id+'-'+md})).filter(Boolean)""")

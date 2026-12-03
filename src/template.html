@@ -559,9 +559,9 @@ function big(){
  const sys=BIG.groups.map(g=>`<h3 class="vh">${esc(g.g)}</h3>`+g.ids.map(id=>{const m=byId[id],c=CONCEPT[id];if(!m||!c)return"";const[n,t]=modPct(m);const u=USED[id]?[...USED[id]]:[];
   const inTxt=u.length?`Needed in: ${u.map(x=>`<span class="chip">${short(x)}</span>`).join("")}`:EXTRA_OF[id]?"Optional add-on for any scenario":"Optional rules";
   return `<div class="sys"><div class="top">${c.icons.map(x=>ic(x,"ic")).join("")}<b>${esc(m.title)}</b><span class="soft" style="font-size:14px">${n}/${t}</span></div><p>${esc(c.what)}</p><div class="in">${inTxt}</div><div><button class="btn sm" data-flow="${id}">Learn the details</button></div></div>`}).join("")).join("");
- V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Home</button><button class="chip pg" data-pg="2">p. 2</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0">The big picture</h2><p class="bigp">${esc(BIG.intro)}</p>
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Home</button><button class="chip pg" data-pg="2" data-ref="big:intro">p. 2</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0">The big picture</h2><p class="bigp">${esc(BIG.intro)}</p>
  <h3 class="vh">What's in the box</h3><div class="boxg">${BIG.box.map(b=>`<button class="tile" data-flow="${b.m}"><span class="ics">${b.icons.map(x=>ic(x,"ic")).join("")}</span><b>${esc(b.t)}</b><small>${esc(b.d)} · p. ${b.p}</small></button>`).join("")}</div>
- <h3 class="vh">How it fits together</h3>${BIG.chains.map(c=>`<div class="chain"><h3>${esc(c.t)} <button class="chip pg" data-pg="${c.p}">p. ${c.p}</button></h3><div class="links">${c.s.map(([i,t])=>`<div>${ic(i,"ic")}<span>${esc(t)}</span></div>`).join("")}</div></div>`).join("")}
+ <h3 class="vh">How it fits together</h3>${BIG.chains.map(c=>`<div class="chain"><h3>${esc(c.t)} <button class="chip pg" data-pg="${c.p}" data-ref="${c.r}">p. ${c.p}</button></h3><div class="links">${c.s.map(([i,t])=>`<div>${ic(i,"ic")}<span>${esc(t)}</span></div>`).join("")}</div></div>`).join("")}
  <h3 class="vh">Every system, and where it's used</h3>${sys}
  <div class="act"><button class="btn" data-go="learn">All chapters</button><button class="btn pri" data-go="night">Learn for game night</button></div>`;
  window.scrollTo({top:0});
