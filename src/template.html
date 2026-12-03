@@ -295,6 +295,33 @@ button.chip.pg:hover{background:color-mix(in srgb,var(--mar) 10%,transparent)}
 .instcard p{margin:6px 0 0;font-size:16px}
 .instcard .soft{font-size:14px}
 .instcard .rbb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bigp{font-size:18px;margin:6px 0 4px}
+.boxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.boxg .ics{display:flex;gap:6px}
+.boxg b{font-size:16px;line-height:1.25}
+.boxg .tile{min-height:0;padding:12px 14px}
+.boxg .tile svg.ic,.sys .ic,.chain .ic{width:26px;height:26px}
+.tile small{color:var(--soft);font-size:14px}
+.chain{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;margin-bottom:10px}
+.chain h3{font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.links{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:22px}
+.links>div{position:relative;display:grid;justify-items:center;text-align:center;gap:4px;font-size:14px;line-height:1.3}
+.links>div:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:2px;color:var(--gold);font-weight:700;font-size:18px}
+.sys{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;margin-bottom:8px}
+.sys .top{display:flex;gap:10px;align-items:center}
+.sys .top b{font-size:17px;flex:1}
+.sys p{margin:0;font-size:15px}
+.sys .in{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--soft);align-items:center}
+.sys .in .chip{font-size:12px;font-weight:600}
+.phases{list-style:none;margin:8px 0 0;padding:0;counter-reset:ph}
+.phases>li{position:relative;padding:0 0 12px 34px;counter-increment:ph}
+.phases>li::before{content:counter(ph);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--mar);color:#fff4e2;font:700 13px/24px Cinzel,serif;text-align:center}
+.phases>li:not(:last-child)::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--line)}
+.phases b{display:block;font-family:Cinzel,serif;font-size:16px;color:var(--mar)}
+.phases span{font-size:14px;color:var(--soft)}
+.ppro{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 16px}
+.ppro i{display:block;height:100%;background:var(--gold)}
+.start .tile{border-color:var(--gold);border-width:2px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
 @media(max-width:600px){.turns{grid-template-columns:repeat(3,minmax(0,1fr))}.lv span{width:26px;height:26px}}
@@ -350,6 +377,30 @@ const secBody=(m,sec,full)=>{const p=ptsFor(m,sec);const trimmed=!!TRIM[m.id+"|"
 const conceptHTML=m=>{const c=CONCEPT[m.id];if(!c)return"";return `<div class="concept"><div class="cicons">${c.icons.map(i=>ic(i,"ic")).join("")}</div><div class="cblock"><b>What it is</b><p>${esc(c.what)}</p></div><div class="cblock"><b>Why it matters</b><p>${esc(c.why)}</p></div></div>`};
 function mount(root){root.querySelectorAll("[data-w]").forEach(el=>{const[k,a]=el.dataset.w.split(":");if(W[k])W[k](el,a)})}
 const bullets=pts=>pts.map(p=>`<li>${deco(esc(p))}</li>`).join("");
+const SEC={};MODULES.forEach(m=>m.lesson.forEach(s=>SEC[m.id+"|"+s.h]={m,s}));
+const scnById=Object.fromEntries(SCN.map(s=>[s.id,s]));
+const okMode=(k,mode)=>{const[a,b]=k.split("@");return b&&!b.split(",").includes(mode)?null:a};
+function extrasFor(scn,mode){const P=PATHS[scn];return Object.entries(EXTRAS).filter(([id,x])=>!(P.skip||[]).includes(id)&&(!x.modes||x.modes.includes(mode)))}
+function pathPhases(scn,mode){
+ const P=PATHS[scn],seen=new Set(),out=[];
+ const add=(h,keys)=>{const ks=keys.map(k=>okMode(k,mode)).filter(k=>k&&SEC[k]&&!seen.has(k));ks.forEach(k=>seen.add(k));if(ks.length)out.push({h,ks})};
+ P.phases.forEach(([h,keys])=>add(h,keys));
+ const on=(st.px||{})[scn]||[];
+ extrasFor(scn,mode).forEach(([id,x])=>{if(on.includes(id))add(x.t,x.k)});
+ return out;
+}
+function pathSteps(scn,mode){
+ const ph=pathPhases(scn,mode),out=[],met=new Set();
+ ph.forEach((p,pi)=>{
+  out.push({t:"phase",h:p.h,n:pi+1,of:ph.length,items:p.ks.map(k=>SEC[k].s.h)});
+  p.ks.forEach(k=>{const{m,s}=SEC[k];if(!met.has(m.id)&&CONCEPT[m.id]){met.add(m.id);out.push({t:"concept",m})}out.push({t:"rule",s,m});s.qs.forEach(q=>out.push({t:"q",q,m}))});
+ });
+ out.push({t:"end"});return out;
+}
+const pathQs=S=>S.filter(x=>x.t==="q").map(x=>x.q);
+/* which scenarios need each chapter (optional phases don't count) */
+const USED={};Object.entries(PATHS).forEach(([scn,P])=>P.phases.forEach(([h,keys])=>{if(h==="Optional")return;keys.forEach(k=>{const m=k.split("|")[0];if(m===SCNMOD[scn])return;(USED[m]=USED[m]||new Set()).add(scn)})}));
+const EXTRA_OF={};Object.values(EXTRAS).forEach(x=>x.k.forEach(k=>{const m=k.split("|")[0];EXTRA_OF[m]=1}));
 function header(){
  const n=ALL.filter(mastered).length;
  $("#mtxt").textContent=n+" of "+ALL.length+" questions mastered";
@@ -379,6 +430,11 @@ function home(){
   const started=p>0&&p<S.length-1;
   hero=`<div class="next card">${DRAGON}<span class="lab">${started?"Continue where you left off":"Next up"} · ${esc(m.group)}</span><h2>${esc(m.title)}</h2><span>${started?`Step ${p+1} of ${S.length}`:`${S.length} short steps`} · ${n} of ${t} questions mastered</span><div class="bar"><i style="width:${100*(started?p/(S.length-1):n/t)}%"></i></div><button class="btn" data-flow="${m.id}">${started?"Continue":"Start"}</button></div>`;
  }else hero=`<div class="next card">${DRAGON}<span class="lab">All chapters mastered</span><h2>Dragonslayer</h2><span>Keep sharp with a mixed quiz.</span></div>`;
+ const fresh=!st.bigSeen&&!ALL.some(q=>st[q.id]!==undefined);
+ if(fresh)hero=`<div class="next card">${DRAGON}<span class="lab">Start here</span><h2>The big picture</h2><span>Everything new in the box on one screen, and how it fits together.</span><button class="btn" data-go="big">Show me</button></div>`;
+ const np=st.night&&PATHS[st.night.scn]?st.night:null;
+ const npTxt=np?(()=>{const S=pathSteps(np.scn,np.mode);const i=(st.ppos||{})[np.scn+"-"+np.mode]||0;return `${esc(scnById[np.scn].name)} · ${MODEN[np.mode]}${i?` · step ${i+1} of ${S.length}`:""}`})():"Pick a scenario: learn just the rules it uses, in the order they come up.";
+ hero+=`<div class="duo start">${fresh?"":`<button class="tile" data-go="big"><b>The big picture</b><small>What's new, how the pieces connect, and which scenarios use what.</small></button>`}<button class="tile" data-go="night"><b>Learn for game night</b><small>${npTxt}</small></button></div>`;
  V().innerHTML=`<div class="rbcard" id="rbcard"></div><div id="instcard"></div>`+hero+`<div class="duo"><button class="tile" id="mix"><b>Mixed quiz</b><small>10 questions from across the rulebook, unmastered first</small></button><button class="tile" id="rev" ${wrong?"":"disabled"}><b>Review mistakes${wrong?` (${wrong})`:""}</b><small>${wrong?`Weakest chapter: ${esc(weak.title)}`:"No mistakes to review yet"}</small></button></div><h2 class="grp" style="margin-top:24px">Practice</h2><div class="duo">${Object.entries(TOOLS).slice(0,4).map(([k,v])=>`<button class="tile" data-tool="${k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join("")}</div>`;
  drawRbCard();drawInstall();
  $("#mix").onclick=()=>{const fresh=ALL.filter(q=>!mastered(q));quizRun(shuffle(fresh.length>=10?fresh:ALL).slice(0,10),"Mixed quiz")};
@@ -387,7 +443,7 @@ function home(){
 function learn(){
  tabs("learn");
  const groups=[...new Set(MODULES.map(m=>m.group))];
- V().innerHTML=groups.map(g=>`<h2 class="grp">${esc(g)}</h2><div class="mods">`+MODULES.filter(m=>m.group===g).map(m=>{const[n,t]=modPct(m);return `<button class="mod" data-flow="${m.id}"><span class="tick ${n===t?"full":""}">${n===t?"✓":n}</span><span><b>${esc(m.title)}</b><small>Pages ${esc(m.pages)} · ${n}/${t} mastered</small><div class="bar"><i style="width:${100*n/t}%"></i></div></span><span class="chip">${steps(m).length-1} steps</span></button>`}).join("")+`</div>`).join("");
+ V().innerHTML=`<h2 class="grp">Start here</h2><div class="mods"><button class="mod" data-go="big"><span class="tick">${ic("heads","ic")}</span><span><b>The big picture</b><small>Everything new, and how it fits together</small></span><span></span></button><button class="mod" data-go="night"><span class="tick">${ic("city","ic")}</span><span><b>Learn for game night</b><small>Only the rules your scenario uses, in play order</small></span><span></span></button></div>`+groups.map(g=>`<h2 class="grp">${esc(g)}</h2><div class="mods">`+MODULES.filter(m=>m.group===g).map(m=>{const[n,t]=modPct(m);return `<button class="mod" data-flow="${m.id}"><span class="tick ${n===t?"full":""}">${n===t?"✓":n}</span><span><b>${esc(m.title)}</b><small>Pages ${esc(m.pages)} · ${n}/${t} mastered</small><div class="bar"><i style="width:${100*n/t}%"></i></div></span><span class="chip">${steps(m).length-1} steps</span></button>`}).join("")+`</div>`).join("");
 }
 /* lesson flow */
 let F=null;
@@ -401,29 +457,47 @@ function flow(id,at){
  st.last=id;save();
  drawFlow();
 }
+function pathFlow(scn,mode){
+ if(!PATHS[scn]||!scnById[scn]||!scnById[scn].modes[mode])return night();
+ tabs("learn");R=null;
+ const S=pathSteps(scn,mode),key=scn+"-"+mode;st.ppos=st.ppos||{};
+ let i=st.ppos[key]||0;if(i>=S.length-1)i=0;
+ F={m:null,S,i,right:0,total:0,path:{key,scn,mode,title:scnById[scn].name+" · "+MODEN[mode]}};
+ st.night={scn,mode};save();
+ drawFlow();
+}
 function drawFlow(){
- const{m,S,i}=F;const s=S[i];
- st.pos[m.id]=s.t==="end"?0:i;save();
- const dots=S.slice(0,-1).map((x,k)=>`<i class="${k<i?"d":k===i?"c":""}"></i>`).join("");
+ const{S,i,path}=F;const s=S[i];const m=s.m||F.m;
+ if(path)st.ppos[path.key]=s.t==="end"?0:i;else st.pos[m.id]=s.t==="end"?0:i;save();
+ const prog=S.length>40?`<div class="ppro" role="progressbar" aria-valuemin="0" aria-valuemax="${S.length-1}" aria-valuenow="${i}"><i style="width:${100*i/(S.length-1)}%"></i></div>`:`<div class="dots">${S.slice(0,-1).map((x,k)=>`<i class="${k<i?"d":k===i?"c":""}"></i>`).join("")}</div>`;
+ const from=path?` · ${esc(m?m.title:"")}`:"";
  let body="",canNext=true;
- if(s.t==="rule"){
-  body=`<div class="card rule"><div class="kind">Rule <button class="chip pg" data-pg="${String(s.s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.s.h)}">p. ${s.s.p}</button></div><h2>${esc(s.s.h)}</h2>${secBody(m,s.s,true)}</div>`;
+ if(s.t==="phase"){
+  body=`<div class="card rule"><div class="kind">Part ${s.n} of ${s.of}</div><h2>${esc(s.h)}</h2><p class="soft" style="margin:4px 0 0">Coming up:</p><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+ }else if(s.t==="rule"){
+  body=`<div class="card rule"><div class="kind">Rule${from} <button class="chip pg" data-pg="${String(s.s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.s.h)}">p. ${s.s.p}</button></div><h2>${esc(s.s.h)}</h2>${secBody(m,s.s,true)}</div>`;
  }else if(s.t==="concept"){
-  body=`<div class="card rule"><div class="kind">The idea <button class="chip pg" data-pg="${String(esc(m.pages)).match(/\d+/)[0]}" data-ref="ch:${m.id}">p. ${esc(m.pages)}</button></div><h2>${esc(m.title)}</h2>${conceptHTML(m)}</div>`;
+  body=`<div class="card rule"><div class="kind">The idea${from} <button class="chip pg" data-pg="${String(esc(m.pages)).match(/\d+/)[0]}" data-ref="ch:${m.id}">p. ${esc(m.pages)}</button></div><h2>${esc(m.title)}</h2>${conceptHTML(m)}</div>`;
  }else if(s.t==="q"){
   if(!s.order)s.order=shuffle(s.q.o.map((_,k)=>k));
-  body=`<div class="card"><div class="kind">Quick check</div>${qHTML(s.q,s.order,s.ans)}</div>`;
+  body=`<div class="card"><div class="kind">Quick check${from}</div>${qHTML(s.q,s.order,s.ans)}</div>`;
   canNext=s.ans!==undefined;
  }else if(s.t==="tool"){
   body=`<div class="card"><div class="kind">Try it</div><h2 style="font-size:24px;margin-bottom:6px">${esc(TOOLS[s.k].name)}</h2><p class="soft" style="margin:0 0 10px">${esc(TOOLS[s.k].desc)}</p><div class="toolbox" id="tb"></div></div>`;
  }else{
+  if(path){
+   const qs=pathQs(S),n=qs.filter(mastered).length,t=qs.length;
+   body=`<div class="card done"><div class="big">${n}/${t}</div><p>Ready for ${esc(path.title)}${F.total?` · ${F.right} of ${F.total} right this time`:""}.</p><div class="act" style="justify-content:center;position:static;background:none;flex-wrap:wrap">${n<t?`<button class="btn" id="again">Quiz the missed ones</button>`:""}<button class="btn" data-setup="${path.scn}|${path.mode}">Setup helper</button><button class="btn pri" data-go="home">Home</button></div></div>`;
+  }else{
   const nx=MODULES[MODULES.indexOf(m)+1];
   const[n,t]=modPct(m);
   body=`<div class="card done"><div class="big">${n}/${t}</div><p>${esc(m.title)} complete${F.total?` · ${F.right} of ${F.total} right this time`:""}.</p><div class="act" style="justify-content:center;position:static;background:none">${n<t?`<button class="btn" id="again">Quiz the missed ones</button>`:""}${nx?`<button class="btn pri" data-flow="${nx.id}" data-fresh="1">Next: ${esc(nx.title)}</button>`:`<button class="btn pri" data-go="home">Home</button>`}</div></div>`;
+  }
  }
- V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="lnk" data-read="${m.id}">Read whole chapter</button></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(m.title)}</h2><div class="dots">${dots}</div>${body}${s.t==="end"?"":`<div class="act"><button class="btn" id="fb" ${i===0?"disabled":""}>Back</button><button class="btn pri" id="fn" ${canNext?"":"disabled"}>${s.t==="rule"||s.t==="concept"?"Got it":"Next"}</button></div>`}`;
+ const top=path?`<div class="flowtop"><button class="lnk" data-go="night">← Game night</button><span class="soft">Step ${i+1} of ${S.length}</span></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(path.title)}</h2>`:`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="lnk" data-read="${m.id}">Read whole chapter</button></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(m.title)}</h2>`;
+ V().innerHTML=`${top}${prog}${body}${s.t==="end"?"":`<div class="act"><button class="btn" id="fb" ${i===0?"disabled":""}>Back</button><button class="btn pri" id="fn" ${canNext?"":"disabled"}>${s.t==="q"?"Next":"Got it"}</button></div>`}`;
  mount(V());
- const a=$("#again");if(a)a.onclick=()=>quizRun(m.quiz.filter(q=>!mastered(q)),m.title);
+ const a=$("#again");if(a)a.onclick=()=>path?quizRun(pathQs(S).filter(q=>!mastered(q)),path.title):quizRun(m.quiz.filter(q=>!mastered(q)),m.title);
  const fb=$("#fb"),fn=$("#fn");
  if(fb)fb.onclick=()=>{if(F.i>0){F.i--;drawFlow()}};
  if(fn)fn.onclick=()=>{F.i++;drawFlow();window.scrollTo({top:0})};
@@ -464,6 +538,43 @@ function read(id){
  tabs("learn");F=null;
  V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="btn pri sm" data-flow="${m.id}" data-at="0">Start lessons</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0 4px">${esc(m.title)}</h2><p class="soft" style="margin:0 0 8px">Pages ${esc(m.pages)}</p>${conceptHTML(m)}`+m.lesson.map(s=>`<div class="sec"><h3>${esc(s.h)} <button class="chip pg" data-pg="${String(s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.h)}">p. ${s.p}</button></h3>${secBody(m,s,true)}</div>`).join("");
  mount(V());
+ window.scrollTo({top:0});
+}
+/* ---------- the big picture ---------- */
+function big(){
+ tabs("learn");F=null;st.bigSeen=1;save();
+ const short=id=>esc(scnById[id].name.replace(/^The /,""));
+ const sys=BIG.groups.map(g=>`<h3 class="vh">${esc(g.g)}</h3>`+g.ids.map(id=>{const m=byId[id],c=CONCEPT[id];if(!m||!c)return"";const[n,t]=modPct(m);const u=USED[id]?[...USED[id]]:[];
+  const inTxt=u.length?`Needed in: ${u.map(x=>`<span class="chip">${short(x)}</span>`).join("")}`:EXTRA_OF[id]?"Optional add-on for any scenario":"Optional rules";
+  return `<div class="sys"><div class="top">${c.icons.map(x=>ic(x,"ic")).join("")}<b>${esc(m.title)}</b><span class="soft" style="font-size:14px">${n}/${t}</span></div><p>${esc(c.what)}</p><div class="in">${inTxt}</div><div><button class="btn sm" data-flow="${id}">Learn the details</button></div></div>`}).join("")).join("");
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Home</button><button class="chip pg" data-pg="2">p. 2</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0">The big picture</h2><p class="bigp">${esc(BIG.intro)}</p>
+ <h3 class="vh">What's in the box</h3><div class="boxg">${BIG.box.map(b=>`<button class="tile" data-flow="${b.m}"><span class="ics">${b.icons.map(x=>ic(x,"ic")).join("")}</span><b>${esc(b.t)}</b><small>${esc(b.d)} · p. ${b.p}</small></button>`).join("")}</div>
+ <h3 class="vh">How it fits together</h3>${BIG.chains.map(c=>`<div class="chain"><h3>${esc(c.t)} <button class="chip pg" data-pg="${c.p}">p. ${c.p}</button></h3><div class="links">${c.s.map(([i,t])=>`<div>${ic(i,"ic")}<span>${esc(t)}</span></div>`).join("")}</div></div>`).join("")}
+ <h3 class="vh">Every system, and where it's used</h3>${sys}
+ <div class="act"><button class="btn" data-go="learn">All chapters</button><button class="btn pri" data-go="night">Learn for game night</button></div>`;
+ window.scrollTo({top:0});
+}
+/* ---------- learn for game night ---------- */
+function night(){
+ tabs("learn");F=null;
+ const cur=st.night&&PATHS[st.night.scn]?st.night:{scn:"council",mode:"comp"};
+ const sc=scnById[cur.scn];let mode=sc.modes[cur.mode]?cur.mode:Object.keys(sc.modes)[0];
+ st.night={scn:sc.id,mode};save();
+ const key=sc.id+"-"+mode,S=pathSteps(sc.id,mode),pos=(st.ppos||{})[key]||0;
+ const qs=pathQs(S),n=qs.filter(mastered).length;
+ const ph=pathPhases(sc.id,mode),on=(st.px||{})[sc.id]||[];
+ const mid=SCNMOD[sc.id],c=CONCEPT[mid];
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="home">← Home</button></div><h2 class="grp" style="margin-top:4px">Learn for game night</h2><p class="soft" style="margin:0 0 10px">Only the rules your scenario uses, in the order they come up: each system starts with what it is, then the rules and quick checks.</p>
+ <select id="nsel" aria-label="Scenario">${SCN.map(s=>`<option value="${s.id}" ${s.id===sc.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+ <div class="seg" style="margin-top:12px">${Object.keys(sc.modes).map(k=>`<button class="${mode===k?"on":""}" data-nm="${k}">${MODEN[k]}</button>`).join("")}</div>
+ ${c?`<p style="margin:0 0 6px">${esc(c.what)} ${esc(c.why)}</p>`:""}
+ <p class="soft" style="margin:0">${S.length-1} steps · ${qs.length} quick checks · ${n} mastered</p>
+ <ol class="phases">${ph.map(p=>`<li><b>${esc(p.h)}</b><span>${p.ks.map(k=>esc(SEC[k].s.h)).join(" · ")}</span></li>`).join("")}</ol>
+ <h3 class="vh">Add if they apply</h3>${extrasFor(sc.id,mode).map(([id,x])=>`<label class="chk xtra"><input type="checkbox" data-px="${id}" ${on.includes(id)?"checked":""}><span><b>${esc(x.t)}</b> · ${esc(x.d)}</span></label>`).join("")}
+ <div class="act">${pos?`<button class="btn" id="nrestart">Start over</button>`:`<button class="btn" data-setup="${sc.id}|${mode}">Setup helper</button>`}<button class="btn pri" data-path="${sc.id}|${mode}">${pos?`Continue (step ${pos+1})`:"Start"}</button></div>`;
+ $("#nsel").onchange=e=>{st.night={scn:e.target.value,mode};save();night()};
+ V().querySelectorAll("[data-px]").forEach(cb=>cb.onchange=()=>{st.px=st.px||{};let a=st.px[sc.id]||[];a=cb.checked?[...a,cb.dataset.px]:a.filter(x=>x!==cb.dataset.px);st.px[sc.id]=a;st.ppos=st.ppos||{};Object.keys(sc.modes).forEach(md=>delete st.ppos[sc.id+"-"+md]);save();night()});
+ const r=$("#nrestart");if(r)r.onclick=()=>{delete st.ppos[key];save();go("path-"+sc.id+"-"+mode)};
  window.scrollTo({top:0});
 }
 /* ---------- practice tools ---------- */
@@ -611,6 +722,9 @@ function route(){
  R=null;
  if(h.startsWith("ch-"))return flow(h.slice(3));
  if(h.startsWith("read-"))return read(h.slice(5));
+ if(h.startsWith("path-")){const[scn,mode]=h.slice(5).split("-");return pathFlow(scn,mode)}
+ if(h==="big")return big();
+ if(h==="night")return night();
  if(h.startsWith("tool-"))return tool(h.slice(5));
  if(h==="learn"){F=null;return learn()}
  if(h==="tools")return tools();
@@ -624,6 +738,9 @@ document.addEventListener("click",e=>{
  if(t.dataset.o!==undefined)return answer(+t.dataset.o);
  if(t.dataset.flow){const id=t.dataset.flow;if(t.dataset.fresh||t.dataset.at!==undefined)st.pos[id]=0;save();R=null;if(location.hash==="#ch-"+id)flow(id);else location.hash="ch-"+id;return}
  if(t.dataset.read)return go("read-"+t.dataset.read);
+ if(t.dataset.path){const[scn,mode]=t.dataset.path.split("|");return go("path-"+scn+"-"+mode)}
+ if(t.dataset.setup){const[scn,mode]=t.dataset.setup.split("|");SU.id=scn;SU.mode=mode;return go("setup")}
+ if(t.dataset.nm){st.night={scn:st.night.scn,mode:t.dataset.nm};save();return night()}
  if(t.dataset.tool)return go("tool-"+t.dataset.tool);
  if(t.dataset.go)return go(t.dataset.go);
  if(t.dataset.sm){SU.mode=t.dataset.sm;return setup()}

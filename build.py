@@ -14,6 +14,7 @@ PARTS = [
     "src/scenarios.js",         # scenario setup checklists (SCN)
     "src/figures.js",           # icons, diagrams, setup visuals (ICONS, FIG, setupVisual)
     "src/concepts-widgets.js",  # concept cards, trimmed text, interactive widgets (CONCEPT, W)
+    "src/paths.js",             # big picture and per-scenario learning paths (BIG, PATHS)
     "src/refs.js",              # generated rulebook highlight boxes (REFS)
 ]
 

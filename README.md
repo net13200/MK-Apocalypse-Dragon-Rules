@@ -2,6 +2,8 @@
 
 An interactive, phone-first trainer for every new rule in the **Mage Knight: The Apocalypse Dragon** expansion. It assumes you already know the base game and earlier expansions.
 
+- **The big picture**: everything new in the box on one screen, how the systems feed each other (possessed enemy → Psychic Attack → Faction token, Horseman → destroyed site → stronger Dragon head) and which scenarios need each one.
+- **Learn for game night**: pick a scenario and mode and get only the rules it uses, in the order they come up, each system opening with what it is. Tick extras that apply (Coral, Proxy player, new tiles, Quests, campaign).
 - **Chapters** start with the idea (what it is, why it matters), then short rule cards with diagrams and "Try it" widgets, each followed by quick checks.
 - **191 quiz questions**, each pointing to its rulebook page, with progress, mistakes review and a mixed quiz.
 - **Practice tools**: Dragon combat simulator, air attack, ziggurat floors, Psychic Block, possessed enemy builder, Quest offer and more.
