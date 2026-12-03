@@ -48,8 +48,18 @@ def main():
         sw_page = browser.new_context().new_page()
         sw_page.route("https://fonts.googleapis.com/**", lambda r: r.abort())
         sw_page.goto(url)
-        sw_page.wait_for_timeout(800)
-        check(sw_page.evaluate("navigator.serviceWorker.getRegistrations().then(r=>r.length)") >= 1, "service worker registers")
+        check(sw_page.evaluate("navigator.serviceWorker.ready.then(r=>!!r.active)"), "service worker registers")
+        # offline: the page opens from the cache, both by its own URL and the installed start URL
+        sw_page.context.set_offline(True)
+        for u in [url, url.replace("index.html", "")]:
+            try:
+                sw_page.goto(u)
+                ok = sw_page.evaluate("typeof MODULES!=='undefined'&&!!document.querySelector('.next')")
+            except Exception:
+                ok = False
+            check(ok, "works offline: %s" % (u.rsplit("/", 1)[-1] or "start URL"))
+        ok = sw_page.evaluate("fetch('icon-192.png').then(r=>r.ok).catch(()=>false)")
+        check(ok, "works offline: icon from cache")
         sw_page.context.close()
         page = browser.new_context(viewport={"width": 400, "height": 860}, service_workers="block").new_page()
         errors = []

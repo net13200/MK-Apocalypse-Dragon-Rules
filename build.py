@@ -32,8 +32,9 @@ def build():
     shutil.copy(os.path.join(ROOT, "src/manifest.webmanifest"), out)
     for name in os.listdir(os.path.join(ROOT, "assets")):
         shutil.copy(os.path.join(ROOT, "assets", name), out)
-    version = hashlib.sha256(html.encode("utf-8")).hexdigest()[:10]
-    sw = open(os.path.join(ROOT, "src/sw.js"), encoding="utf-8").read().replace("__VERSION__", version)
+    sw = open(os.path.join(ROOT, "src/sw.js"), encoding="utf-8").read()
+    version = hashlib.sha256((html + sw).encode("utf-8")).hexdigest()[:10]
+    sw = sw.replace("__VERSION__", version)
     with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
         f.write(sw)
     print("built dist/ (index.html %d KB, version %s)" % (os.path.getsize(os.path.join(out, "index.html")) // 1024, version))
