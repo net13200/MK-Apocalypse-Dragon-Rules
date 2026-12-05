@@ -159,6 +159,30 @@ def main():
         check(page.locator(".done").count() == 1 and "Ready for" in page.inner_text(".done"), "game night path runs to the end")
         check(page.locator("[data-setup]").count() == 1, "path end links to the setup helper")
 
+        # examples: guess before the rule (warm-up, not scored), worked example after it
+        bad_ex = page.evaluate("""Object.entries(EX).filter(([k,e])=>{const[m,h]=k.split('|');const mod=MODULES.find(x=>x.id===m);
+            const ok=mod&&mod.lesson.some(s=>s.h===h)&&typeof e.p==='number'&&e.sit&&(e.k==='guess'?(e.o.length>=2&&e.a>=0&&e.a<e.o.length&&e.why):(e.k==='worked'&&e.steps.length>0));return !ok}).map(x=>x[0])""")
+        check(not bad_ex, "every example matches a section and is complete %s" % bad_ex)
+        page.goto(url + "#ch-psychic")
+        page.wait_for_timeout(200)
+        before = page.evaluate("localStorage.getItem('mkad-trainer-v1')")
+        for _ in range(6):
+            if page.locator("[data-x]").count():
+                break
+            page.click("#fn")
+        check(page.locator("[data-x]").count() >= 2 and "Skip to the rule" in page.inner_text("#fn"), "a guess comes before its rule")
+        page.locator("[data-x]").first.click()
+        page.wait_for_timeout(100)
+        check(page.locator(".fb").count() == 1 and "See the rule" in page.inner_text("#fn"), "picking a guess shows why")
+        after = page.evaluate("localStorage.getItem('mkad-trainer-v1')")
+        strip = "JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(%s||'{}')).filter(([k])=>k!=='pos'&&k!=='last')))"
+        check(page.evaluate(strip % repr(before)) == page.evaluate(strip % repr(after)), "a guess isn't scored")
+        page.click("#fn")
+        check(page.locator(".card.rule h2").count() == 1, "the rule follows the guess")
+        page.goto(url + "#read-dragon")
+        page.wait_for_timeout(200)
+        check(page.locator("details.exbox").count() >= 3, "chapter reading view shows the examples")
+
         # tricky rules: refresher list and quiz, all rules or one scenario
         page.goto(url + "#tricky")
         page.wait_for_timeout(200)
