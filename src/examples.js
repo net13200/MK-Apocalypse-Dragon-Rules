@@ -82,7 +82,7 @@ const EX={
  why:"It avoids provoking or passing through rampaging enemies when an equally direct path exists. If a fight can't be avoided it moves as far as possible first, then fights as its action."},
 
 "older|Starting at a higher level":{k:"worked",p:20,scene:[["fame","Start at level 3"],["influence","6 Influence per level"]],
- sit:"A campaign scenario starts you at level 3 (no Blitz rules).",
+ sit:"Your group agrees to start a scenario at level 3 (not a campaign, no Blitz rules).",
  steps:["Your Fame starts on the leftmost space of level 3. Take the command tokens for level 3 and 2 crystals in your Hero's colours.","Level 2 is the only even level so far: draw 2 Skills, keep 1, put 1 in the common pool, and take one free Advanced Action.","Draw your choices: 5 Advanced Actions, 4 Units, 3 Spells, 2 Artifacts and 1 Faction token.","Spend 18 Influence (6 per level): an Advanced Action costs 6, a Unit its cost, a Spell 9 (or 7 with a matching crystal), an Artifact 12, a Faction token 3, a crystal 3.","Any Influence left over, however much, gives 1 Fame."]},
 
 "againstapoc|Overview":{k:"worked",p:26,scene:[["shield","Neutral Shield on the scenario card"],["tile","New tile revealed"],["destroyed","Destroy or possess"]],

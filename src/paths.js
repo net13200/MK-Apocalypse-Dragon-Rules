@@ -4,7 +4,7 @@
 const SCNMOD={recon:"intro",blitz:"intro",council:"council",apoc:"againstapoc",horse:"againsthorse",dragon:"againstdragon",here:"apochere",cva:"cva",frac:"fractured",scc:"soloconq"};
 
 const BIG={
- intro:"Long ago a five-headed Dragon was defeated, but its egg survived. The Apocalypse Cult has hatched it again, and the Four Horsemen ride ahead of it, ruining the land. This box adds the Dragon and its riders, the Cult's possessed creatures, a new Hero, new places, Quests and a campaign.",
+ intro:"Long ago a five-headed Dragon was defeated, but its egg survived. The Apocalypse Cult took the egg, the Dragon is reborn, and the Four Horsemen roam the land, ruining it. This box adds the Dragon and its riders, the Cult's possessed creatures, a new Hero, new places, Quests and a campaign.",
  box:[
   {icons:["heads","horse"],t:"The Dragon and the Four Horsemen",d:"A five-headed boss and four riders that roam the map ruining sites.",m:"dragon",p:"4"},
   {icons:["dummy"],t:"Coral, a new Hero",d:"A treasure hunter whose Set Aside card waits beside your deck.",m:"coral",p:"5"},
