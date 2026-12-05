@@ -329,6 +329,15 @@ button.chip.pg:hover{background:color-mix(in srgb,var(--mar) 10%,transparent)}
 .flip .ans{padding:0 14px 12px;border-top:1px dashed var(--line)}
 .flip .ans b{display:block;color:var(--ok);margin-top:8px}
 .flip .miss{color:var(--bad);font-size:13px;font-weight:700}
+.scene{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.scene span{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;background:var(--bg);font-size:14px;line-height:1.25}
+.scene .ic{width:22px;height:22px;flex:none}
+.exq{font-size:clamp(18px,2.6vw,21px);font-weight:700;line-height:1.35;margin:0 0 14px}
+.warm{font-size:13px;color:var(--soft);margin-top:8px}
+.wk{margin:6px 0 0;padding-left:22px}
+.wk li{margin:8px 0}
+.exbox{border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--bg)}
+.exbox summary{cursor:pointer;font-weight:700;color:var(--mar);min-height:32px}
 .start .tile{border-color:var(--gold);border-width:2px}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}.bar i{transition:none}}
@@ -401,7 +410,7 @@ function pathSteps(scn,mode){
  const ph=pathPhases(scn,mode),out=[],met=new Set();
  ph.forEach((p,pi)=>{
   out.push({t:"phase",h:p.h,n:pi+1,of:ph.length,items:p.ks.map(k=>SEC[k].s.h)});
-  p.ks.forEach(k=>{const{m,s}=SEC[k];if(!met.has(m.id)&&CONCEPT[m.id]){met.add(m.id);out.push({t:"concept",m})}out.push({t:"rule",s,m});s.qs.forEach(q=>out.push({t:"q",q,m}))});
+  p.ks.forEach(k=>{const{m,s}=SEC[k];if(!met.has(m.id)&&CONCEPT[m.id]){met.add(m.id);out.push({t:"concept",m})}out.push(...secSteps(m,s))});
  });
  out.push({t:"end"});return out;
 }
@@ -413,6 +422,11 @@ const TRICKRE=/\b(not|never|only|except|even|still|instead|unless|cannot|can't|d
 const isTricky=q=>q.p>=46||TRICKRE.test(q.q+" "+q.e)||st[q.id]===0;
 /* missed first, then never answered, then the rest; shuffled within each group */
 const trickOrder=qs=>[0,undefined,1].flatMap(v=>shuffle(qs.filter(q=>st[q.id]===v)));
+const exFor=(m,s)=>EX[m.id+"|"+s.h]||null;
+const sceneHTML=e=>e.scene?`<div class="scene">${e.scene.map(([i,t])=>`<span>${ic(i,"ic")}${esc(t)}</span>`).join("")}</div>`:"";
+/* the rule's steps, wrapped with its examples: guess before, worked after */
+function secSteps(m,s,extra){const e=exFor(m,s),out=[];if(e&&e.k==="guess")out.push({t:"ex",e,s,m,...extra});out.push({t:"rule",s,m,...extra});if(e&&e.k==="worked")out.push({t:"worked",e,s,m,...extra});s.qs.forEach(q=>out.push({t:"q",q,m,...extra}));return out}
+function exStatic(m,s){const e=exFor(m,s);if(!e)return"";return e.k==="guess"?`<details class="exbox"><summary>What happens? An example</summary>${sceneHTML(e)}<p>${esc(e.sit)}</p><p><b>${esc(e.o[e.a])}</b><br>${esc(e.why)}</p></details>`:`<details class="exbox"><summary>Worked example</summary>${sceneHTML(e)}<p>${esc(e.sit)}</p><ol class="wk">${e.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`}
 function header(){
  const n=ALL.filter(mastered).length;
  $("#mtxt").textContent=n+" of "+ALL.length+" questions mastered";
@@ -422,7 +436,7 @@ const modPct=m=>[m.quiz.filter(mastered).length,m.quiz.length];
 function tabs(t){document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===t))}
 function steps(m){
  const out=CONCEPT[m.id]?[{t:"concept"}]:[];
- m.lesson.forEach(s=>{out.push({t:"rule",s});s.qs.forEach(q=>out.push({t:"q",q}))});
+ m.lesson.forEach(s=>out.push(...secSteps(m,s)));
  out.push({t:"end"});
  return out;
 }
@@ -486,6 +500,13 @@ function drawFlow(){
  let body="",canNext=true;
  if(s.t==="phase"){
   body=`<div class="card rule"><div class="kind">Part ${s.n} of ${s.of}</div><h2>${esc(s.h)}</h2><p class="soft" style="margin:4px 0 0">Coming up:</p><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+ }else if(s.t==="ex"){
+  const e=s.e,done=s.pick!==undefined;
+  if(!s.order)s.order=shuffle(e.o.map((_,k)=>k));
+  body=`<div class="card"><div class="kind">What happens?${from} · warm-up</div>${sceneHTML(e)}<p class="exq">${esc(e.sit)}</p><div class="opts">${s.order.map((oi,k)=>`<button class="opt${done&&oi===e.a?" good":""}${done&&oi===s.pick&&s.pick!==e.a?" wrong":""}" data-x="${oi}" ${done?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(e.o[oi])}</span></button>`).join("")}</div>${done?`<div class="fb${s.pick===e.a?"":" x"}"><b>${s.pick===e.a?"Good guess.":"Not quite: "+esc(e.o[e.a])}</b>${esc(e.why)}</div>`:""}<p class="warm">A warm-up before the rule: guess, then see why. It isn't scored.</p></div>`;
+ }else if(s.t==="worked"){
+  const e=s.e;
+  body=`<div class="card rule"><div class="kind">Worked example${from} <button class="chip pg" data-pg="${e.p}" data-ref="${esc(s.m.id+"|"+s.s.h)}">p. ${e.p}</button></div>${sceneHTML(e)}<p class="exq" style="font-weight:500">${esc(e.sit)}</p><ol class="wk">${e.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
  }else if(s.t==="rule"){
   body=`<div class="card rule"><div class="kind">Rule${from} <button class="chip pg" data-pg="${String(s.s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.s.h)}">p. ${s.s.p}</button></div><h2>${esc(s.s.h)}</h2>${secBody(m,s.s,true)}</div>`;
  }else if(s.t==="concept"){
@@ -507,7 +528,7 @@ function drawFlow(){
   }
  }
  const top=path?`<div class="flowtop"><button class="lnk" data-go="night">← Game night</button><span class="soft">Step ${i+1} of ${S.length}</span></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(path.title)}</h2>`:`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="lnk" data-read="${m.id}">Read whole chapter</button></div><h2 style="font-size:clamp(20px,3vw,24px)">${esc(m.title)}</h2>`;
- V().innerHTML=`${top}${prog}${body}${s.t==="end"?"":`<div class="act"><button class="btn" id="fb" ${i===0?"disabled":""}>Back</button><button class="btn pri" id="fn" ${canNext?"":"disabled"}>${s.t==="q"?"Next":"Got it"}</button></div>`}`;
+ V().innerHTML=`${top}${prog}${body}${s.t==="end"?"":`<div class="act"><button class="btn" id="fb" ${i===0?"disabled":""}>Back</button><button class="btn pri" id="fn" ${canNext?"":"disabled"}>${s.t==="q"?"Next":s.t==="ex"?(s.pick===undefined?"Skip to the rule":"See the rule"):"Got it"}</button></div>`}`;
  mount(V());
  const a=$("#again");if(a)a.onclick=()=>path?quizRun(pathQs(S).filter(q=>!mastered(q)),path.title):quizRun(m.quiz.filter(q=>!mastered(q)),m.title);
  const fb=$("#fb"),fn=$("#fn");
@@ -548,7 +569,7 @@ function answer(oi){
 function read(id){
  const m=byId[id];if(!m)return learn();
  tabs("learn");F=null;
- V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="btn pri sm" data-flow="${m.id}" data-at="0">Start lessons</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0 4px">${esc(m.title)}</h2><p class="soft" style="margin:0 0 8px">Pages ${esc(m.pages)}</p>${conceptHTML(m)}`+m.lesson.map(s=>`<div class="sec"><h3>${esc(s.h)} <button class="chip pg" data-pg="${String(s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.h)}">p. ${s.p}</button></h3>${secBody(m,s,true)}</div>`).join("");
+ V().innerHTML=`<div class="flowtop"><button class="lnk" data-go="learn">← Chapters</button><button class="btn pri sm" data-flow="${m.id}" data-at="0">Start lessons</button></div><h2 style="font-size:clamp(24px,3.4vw,30px);margin:6px 0 4px">${esc(m.title)}</h2><p class="soft" style="margin:0 0 8px">Pages ${esc(m.pages)}</p>${conceptHTML(m)}`+m.lesson.map(s=>`<div class="sec"><h3>${esc(s.h)} <button class="chip pg" data-pg="${String(s.p).match(/\d+/)[0]}" data-ref="${esc(m.id+"|"+s.h)}">p. ${s.p}</button></h3>${secBody(m,s,true)}${exStatic(m,s)}</div>`).join("");
  mount(V());
  window.scrollTo({top:0});
 }
@@ -768,6 +789,7 @@ function go(h){if(location.hash==="#"+h)route();else location.hash=h}
 document.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t||!V().contains(t))return;
  if(t.dataset.o!==undefined)return answer(+t.dataset.o);
+ if(t.dataset.x!==undefined){if(F){const st_=F.S[F.i];if(st_.t==="ex"&&st_.pick===undefined){st_.pick=+t.dataset.x;drawFlow()}}return}
  if(t.dataset.flow){const id=t.dataset.flow;if(t.dataset.fresh||t.dataset.at!==undefined)st.pos[id]=0;save();R=null;if(location.hash==="#ch-"+id)flow(id);else location.hash="ch-"+id;return}
  if(t.dataset.read)return go("read-"+t.dataset.read);
  if(t.dataset.path){const[scn,mode]=t.dataset.path.split("|");return go("path-"+scn+"-"+mode)}
